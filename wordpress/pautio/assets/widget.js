@@ -1,13 +1,13 @@
 /* Pautio — widget de feedback visual. Sin dependencias. Todo el texto de usuario se pinta con textContent. */
 (function () {
 	'use strict';
-	var D = window.PAU_I18N || {};
+	var D = window.PAUTIO_I18N || {};
 	function t(s) { var r = D[s] || s; for (var i = 1; i < arguments.length; i++) r = r.replace(/%[sd]/, arguments[i]); return r; }
 	if (window.__pauLoaded) return;
 	window.__pauLoaded = true;
 
-	var PAGE = window.PAU_PAGE || {};
-	var BOOT = window.PAU_BOOT || null;
+	var PAGE = window.PAUTIO_PAGE || window.PAU_PAGE || {};
+	var BOOT = window.PAUTIO_BOOT || null;
 	if (!PAGE.rest) return;
 
 	/* ------------------------------------------------------------------ utilidades */
@@ -60,7 +60,7 @@
 
 	function pageUrl() {
 		var u = new URL(location.href);
-		var drop = ['pau', 'pau_focus', 'gclid', 'fbclid', 'msclkid'];
+		var drop = ['pau', 'pau_focus', 'pautio_focus', 'gclid', 'fbclid', 'msclkid'];
 		Array.from(u.searchParams.keys()).forEach(function (k) {
 			if (drop.indexOf(k) > -1 || k.indexOf('utm_') === 0 || /(?:token|nonce|password|clave|secret|email|^key$|^code$)/i.test(k)) u.searchParams.delete(k);
 		});
@@ -351,7 +351,7 @@
 		activeId: null,
 		card: null
 	};
-	try { state.minimized = sessionStorage.getItem('pau_min') === '1'; } catch (e) {}
+	try { state.minimized = sessionStorage.getItem('pautio_min') === '1'; } catch (e) {}
 
 	function showToast(msg) {
 		toast.textContent = msg;
@@ -3289,7 +3289,7 @@ var cBtn = el('button', { class: 'bar-btn' + (state.mode === 'comment' ? ' is-on
 	function setMin(v) {
  inspector.shutdown();
 		state.minimized = v;
-		try { sessionStorage.setItem('pau_min', v ? '1' : '0'); } catch (e) {}
+		try { sessionStorage.setItem('pautio_min', v ? '1' : '0'); } catch (e) {}
 		if (v) { setMode('browse'); state.panel = false; panel.classList.remove('is-on'); closeCard(); }
 		renderBar();
 		renderPins();
@@ -3754,7 +3754,7 @@ openComposer(n, e.pageX, e.pageY);
 		renderBar();
 
 		load().then(function () {
-			var focus = new URL(location.href).searchParams.get('pau_focus');
+			var focus = new URL(location.href).searchParams.get('pautio_focus');
 			if (focus) {
 				var t = findThread(parseInt(focus, 10));
 				if (t) {
