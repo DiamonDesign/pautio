@@ -1,0 +1,61 @@
+.ix-pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+}
+.ix-layout-panel {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+}
+.ix-preferences-collapsed {
+  display: none !important;
+}
+.ix-preferences-pill {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  z-index: 2147483647;
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.ix-preferences-pill[hidden] {
+  display: none !important;
+}
+.bar.ix-layout-panel {
+  bottom: auto;
+  left: auto;
+  top: 10px;
+  right: 10px;
+  transform: none;
+  width: min(340px, 94vw);
+  flex-flow: row wrap;
+  justify-content: center;
+  max-height: 23dvh;
+  overflow: auto;
+}
+:host(:has(.ix-layout-panel)) .inspect:not(.inspect-docked) {
+  top: 25dvh;
+  max-height: 72dvh;
+}
+.ix-preferences-pill {
+  pointer-events: auto;
+  background: #201e29;
+  color: #fff;
+}
+.ix-settings {
+  max-height: calc(100dvh - 110px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ix-settings .ix-pref-row select {
+  color: #222;
+  background: white;
+  border-radius: 4px;
+  padding: 4px;
+}

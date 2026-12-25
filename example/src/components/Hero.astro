@@ -1,0 +1,7 @@
+---
+const {home}=Astro.props
+---
+<section>
+  <h1 id="titulo">{home?'Espacios para vivir.':'Nuestro estudio.'}</h1>
+  <a id="enlace" href={home?'/estudio/':'/'}>{home?'Conoce el estudio':'Volver a inicio'} ↗</a>
+</section>

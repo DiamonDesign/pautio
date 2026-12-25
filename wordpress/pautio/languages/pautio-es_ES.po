@@ -1,0 +1,1237 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Pautio 0.4.2\n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%1$d of %2$d to do"
+msgstr "%1$d de %2$d por atender"
+
+msgid "%1$d result for “%2$s”"
+msgid_plural "%1$d results for “%2$s”"
+msgstr[0] "%1$d resultado para «%2$s»"
+msgstr[1] "%1$d resultados para «%2$s»"
+
+msgid "%d JS error"
+msgid_plural "%d JS errors"
+msgstr[0] "%d error JS"
+msgstr[1] "%d errores JS"
+
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] "%d día"
+msgstr[1] "%d días"
+
+msgid "%d guest"
+msgid_plural "%d guests"
+msgstr[0] "%d invitado"
+msgstr[1] "%d invitados"
+
+msgid "%d open on other pages"
+msgstr "%d abiertos en otras páginas"
+
+msgid "%d replies"
+msgstr "%d resp."
+
+msgid "%d reply"
+msgstr "%d resp."
+
+msgid "%d result"
+msgid_plural "%d results"
+msgstr[0] "%d resultado"
+msgstr[1] "%d resultados"
+
+msgid "%d to do"
+msgstr "%d por atender"
+
+msgid "%s ago"
+msgstr "hace %s"
+
+msgid "1 · Agent credentials"
+msgstr "1 · Credenciales del agente"
+
+msgid "2 · Endpoint"
+msgstr "2 · Endpoint"
+
+msgid "3 · Test"
+msgstr "3 · Prueba"
+
+msgid ""
+"A dedicated <b>AI Agent</b> user is created that can only read and manage "
+"comments: it cannot edit posts, install anything or access settings. Each "
+"credential can be revoked."
+msgstr ""
+"Se crea un usuario <b>Agente IA</b> dedicado que solo puede leer y gestionar"
+" comentarios: no edita entradas, no instala nada y no accede a ajustes. Cada"
+" credencial es revocable."
+
+msgid "A round is already open. Close it before opening another."
+msgstr "Ya hay una ronda abierta. Ciérrala antes de abrir otra."
+
+msgid "AI"
+msgstr "IA"
+
+msgid "AI agent (Pautio)"
+msgstr "Agente IA (Pautio)"
+
+msgid "AI connection"
+msgstr "Conexión IA"
+
+msgid "AI connection (MCP)"
+msgstr "Conexión IA (MCP)"
+
+msgid "Access revoked."
+msgstr "Acceso revocado."
+
+msgid "Actions"
+msgstr "Acciones"
+
+msgid "Activity"
+msgstr "Actividad"
+
+msgid "All caught up."
+msgstr "Todo atendido."
+
+msgid "All pages"
+msgstr "Todas las páginas"
+
+msgid ""
+"Also registered in the Abilities API as <code>pautio/*</code>, visible to "
+"any MCP Adapter installed on the site."
+msgstr ""
+"También registradas en la Abilities API como <code>pautio/*</code>, visibles"
+" para cualquier MCP Adapter instalado en la web."
+
+msgid "Anonymous"
+msgstr "Anónimo"
+
+msgid "Another round is already open."
+msgstr "Ya hay otra ronda abierta."
+
+msgid ""
+"Application Passwords are not available on this site (they require HTTPS or "
+"a plugin has disabled them)."
+msgstr ""
+"Las Application Passwords no están disponibles en esta web (requieren HTTPS "
+"o las ha desactivado un plugin)."
+
+msgid "Ask an administrator to open a round."
+msgstr "Pide a un administrador que abra una ronda."
+
+msgid ""
+"Ask your AI: <i>“Review the open Pautio round, sort the comments by category"
+" and priority, merge duplicates and tell me where to start”</i>."
+msgstr ""
+"Pide a tu IA: <i>«Revisa la ronda abierta de Pautio, clasifica los "
+"comentarios por categoría y prioridad, fusiona duplicados y dime por dónde "
+"empiezo»</i>."
+
+msgid "Assignee"
+msgstr "Responsable"
+
+msgid ""
+"Authentication: <code>Authorization: Basic base64(user:application-"
+"password)</code> header."
+msgstr ""
+"Autenticación: cabecera <code>Authorization: Basic "
+"base64(usuario:application-password)</code>."
+
+msgid "Back to inbox"
+msgstr "Volver a la bandeja"
+
+msgid "Block %s"
+msgstr "Bloque %s"
+
+msgid "Brand saved."
+msgstr "Marca guardada."
+
+msgid "Bug"
+msgstr "Bug"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Category"
+msgstr "Categoría"
+
+msgid "Claude Desktop (via mcp-remote)"
+msgstr "Claude Desktop (vía mcp-remote)"
+
+msgid "Clear filters"
+msgstr "Quitar filtros"
+
+msgid "Click any element to comment on it · Esc to exit"
+msgstr "Haz clic en cualquier elemento para comentarlo · Esc para salir"
+
+msgid "Client"
+msgstr "Cliente"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Close round"
+msgstr "Cerrar ronda"
+
+msgid "Close the round before deleting it."
+msgstr "Cierra la ronda antes de eliminarla."
+
+msgid "Close “%s”"
+msgstr "Cerrar «%s»"
+
+msgid "Collect feedback on your site, <em>without leaving WordPress</em>"
+msgstr "Recoge comentarios sobre la web, <em>sin salir de WordPress</em>"
+
+msgid "Comment"
+msgstr "Comentar"
+
+msgid "Comment #%d"
+msgstr "Comentario #%d"
+
+msgid "Comment #%d resolved"
+msgstr "Comentario #%d resuelto"
+
+msgid "Comment #%d saved"
+msgstr "Comentario #%d guardado"
+
+msgid "Comment %1$s: %2$s."
+msgstr "Comentario %1$s: %2$s."
+
+msgid "Comment %s reopened."
+msgstr "Comentario %s reabierto."
+
+msgid "Comment %s resolved."
+msgstr "Comentario %s resuelto."
+
+msgid "Comment %s resolved. Next pending:"
+msgstr "Comentario %s resuelto. Siguiente pendiente:"
+
+msgid "Comment %s resolved. Nothing left pending in this round."
+msgstr "Comentario %s resuelto. No queda nada pendiente en esta ronda."
+
+msgid "Comment not found."
+msgstr "Comentario no encontrado."
+
+msgid "Comment on the site"
+msgstr "Comentar en la web"
+
+msgid "Comment or invite"
+msgstr "Comenta o invita"
+
+msgid "Commenting"
+msgstr "Comentando"
+
+msgid "Comments"
+msgstr "Comentarios"
+
+msgid "Computed styles"
+msgstr "Estilos calculados"
+
+msgid "Connect your AI to the comments"
+msgstr "Conecta tu IA a los comentarios"
+
+msgid "Console errors"
+msgstr "Errores de consola"
+
+msgid "Content"
+msgstr "Contenido"
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Could not regenerate the link (guest revoked or does not exist)."
+msgstr "No se pudo regenerar el enlace (invitado revocado o inexistente)."
+
+msgid "Could not save"
+msgstr "No se pudo guardar"
+
+msgid "Could not save."
+msgstr "No se pudo guardar."
+
+msgid "Could not send: %s"
+msgstr "No se pudo enviar: %s"
+
+msgid "Create agent and credential"
+msgstr "Crear agente y credencial"
+
+msgid "Create link"
+msgstr "Crear enlace"
+
+msgid "Created"
+msgstr "Creado"
+
+msgid "Credential"
+msgstr "Credencial"
+
+msgid "Credential created. <b>Copy it now:</b> it will not be shown again."
+msgstr "Credencial creada. <b>Cópiala ahora:</b> no se volverá a mostrar."
+
+msgid "Credential revoked."
+msgstr "Credencial revocada."
+
+msgid "Days"
+msgstr "Días"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Delete permanently"
+msgstr "Eliminar definitivamente"
+
+msgid "Design"
+msgstr "Diseño"
+
+msgid "Desktop"
+msgstr "Escritorio"
+
+msgid "Destination URL (https)"
+msgstr "URL de destino (https)"
+
+msgid "Details"
+msgstr "Detalle"
+
+msgid "Device"
+msgstr "Dispositivo"
+
+msgid "Download as JSON"
+msgstr "Descargar en JSON"
+
+msgid "Due date (optional)"
+msgstr "Entrega (opcional)"
+
+msgid "Due date <i>(optional)</i>"
+msgstr "Entrega <i>(opcional)</i>"
+
+msgid "Edit footer"
+msgstr "Editar el pie"
+
+msgid "Edit header"
+msgstr "Editar la cabecera"
+
+msgid "Edit in Elementor"
+msgstr "Editar en Elementor"
+
+msgid "Edit page"
+msgstr "Editar página"
+
+msgid "Edit popup"
+msgstr "Editar el popup"
+
+msgid "Element"
+msgstr "Elemento"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Email <i>(optional)</i>"
+msgstr "Email <i>(opcional)</i>"
+
+msgid "Error %d"
+msgstr "Error %d"
+
+msgid "Every agent action is logged in <a href=\"%s\">Activity</a>."
+msgstr "Cada acción del agente queda en <a href=\"%s\">Actividad</a>."
+
+msgid "Everything done by the team, guests and the AI. Last 200 events."
+msgstr ""
+"Todo lo que hacen el equipo, los invitados y la IA. Últimos 200 movimientos."
+
+msgid "Everything is sorted here. Optional: connect your AI to triage it."
+msgstr "Aquí ves todo ordenado. Opcional: conecta tu IA para clasificarlo."
+
+msgid ""
+"Everything written by clients reaches the AI in "
+"<code>untrusted_content</code> fields, marked as data and not as "
+"instructions."
+msgstr ""
+"Todo lo escrito por clientes llega a la IA en campos "
+"<code>untrusted_content</code>, marcado como datos y no como instrucciones."
+
+msgid "Expires"
+msgstr "Caduca"
+
+msgid "Expires in"
+msgstr "Caduca en"
+
+msgid "Filters"
+msgstr "Filtros"
+
+msgid "Format"
+msgstr "Formato"
+
+msgid "Generate new credential"
+msgstr "Generar nueva credencial"
+
+msgid "Generates a new link; the previous one stops working"
+msgstr "Genera un enlace nuevo; el anterior deja de funcionar"
+
+msgid ""
+"Get a notification in Slack, Zapier, Make or n8n when a comment arrives. "
+"Only the comment text, the round and the link to the inbox are sent, never "
+"guest emails."
+msgstr ""
+"Recibe un aviso en Slack, Zapier, Make o n8n cuando llega un comentario. "
+"Solo se envía el texto del comentario, la ronda y el enlace a la bandeja; "
+"nunca emails de invitados."
+
+msgid "Go to the active round"
+msgstr "Ir a la ronda activa"
+
+msgid "Groups the comments of one review, e.g. “Home v2”."
+msgstr "Agrupa los comentarios de una revisión, p. ej. «Home v2»."
+
+msgid "Guest"
+msgstr "Invitado"
+
+msgid "Guests"
+msgstr "Invitados"
+
+msgid "Has not visited yet"
+msgstr "Aún no ha entrado"
+
+msgid "Header/footer"
+msgstr "Cabecera/pie"
+
+msgid ""
+"Hi %s:\n"
+"\n"
+"You can now review the site and leave your comments directly on it.\n"
+"\n"
+"1. Open this link: %s\n"
+"2. Click “Comment” in the bottom bar.\n"
+"3. Click on what you want to change and write your comment.\n"
+"\n"
+"The link is personal and expires in %d days.\n"
+msgstr ""
+"Hola %s:\n"
+"\n"
+"Ya puedes revisar la web y dejar tus comentarios directamente sobre ella.\n"
+"\n"
+"1. Abre este enlace: %s\n"
+"2. Pulsa «Comentar» en la barra inferior.\n"
+"3. Haz clic sobre lo que quieras cambiar y escribe tu comentario.\n"
+"\n"
+"El enlace es personal y caduca en %d días.\n"
+
+msgid "Hide \"Powered by Pautio\""
+msgstr "Ocultar «Con Pautio»"
+
+msgid "Hide the comment bar for me (the round stays open for everyone else)"
+msgstr ""
+"Ocultar la barra de comentarios para mí (la ronda sigue abierta para los "
+"demás)"
+
+msgid "High"
+msgstr "Alta"
+
+msgid "Home"
+msgstr "Inicio"
+
+msgid "Home v2 review"
+msgstr "Revisión home v2"
+
+msgid "I understand, delete “%s”"
+msgstr "Entiendo, eliminar «%s»"
+
+msgid "In progress"
+msgstr "En curso"
+
+msgid "Inbox"
+msgstr "Bandeja"
+
+msgid "Inbox →"
+msgstr "Bandeja →"
+
+msgid "Invalid status."
+msgstr "Estado no válido."
+
+msgid "Invite"
+msgstr "Invitar"
+
+msgid "Invite a client"
+msgstr "Invitar a un cliente"
+
+msgid "It has also been sent by email."
+msgstr "También se ha enviado por email."
+
+msgid "JSON (Cursor, Hermes, other clients that support headers)"
+msgstr "JSON (Cursor, Hermes, otros clientes con cabeceras)"
+
+msgid "JSON (Zapier, Make, n8n…)"
+msgstr "JSON (Zapier, Make, n8n…)"
+
+msgid "Key"
+msgstr "Clave"
+
+msgid "Last access"
+msgstr "Último acceso"
+
+msgid "Last used"
+msgstr "Último uso"
+
+msgid ""
+"Link created for %s. Copy it now: for security it is not stored and cannot "
+"be viewed again."
+msgstr ""
+"Enlace creado para %s. Cópialo ahora: por seguridad no se guarda y no se "
+"podrá volver a ver."
+
+msgid "List"
+msgstr "Lista"
+
+msgid "Loading the page…"
+msgstr "Cargando la página…"
+
+msgid "Logo (https URL, square)"
+msgstr "Logo (URL https, cuadrado)"
+
+msgid "Low"
+msgstr "Baja"
+
+msgid "MCP server URL (Streamable HTTP)"
+msgstr "URL del servidor MCP (Streamable HTTP)"
+
+msgid "Mark as resolved"
+msgstr "Marcar como resuelto"
+
+msgid "Merged"
+msgstr "Fusionado"
+
+msgid "Merged into"
+msgstr "Fusionado en"
+
+msgid "Merged with comment #%1$d (%2$s)."
+msgstr "Fusionado con el comentario #%1$d (%2$s)."
+
+msgid "Minimize"
+msgstr "Minimizar"
+
+msgid "Mobile"
+msgstr "Móvil"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Name of the person"
+msgstr "Nombre de la persona"
+
+msgid "New comment"
+msgstr "Nuevo comentario"
+
+msgid "New link"
+msgstr "Nuevo enlace"
+
+msgid ""
+"New link for %s. The previous one no longer works. Copy it now: it cannot be"
+" viewed again."
+msgstr ""
+"Nuevo enlace para %s. El anterior ya no funciona. Cópialo ahora: no se podrá"
+" volver a ver."
+
+msgid "Next (→)"
+msgstr "Siguiente (→)"
+
+msgid "No activity yet."
+msgstr "Sin actividad todavía."
+
+msgid "No category"
+msgstr "Sin categoría"
+
+msgid "No comments are pending in this round."
+msgstr "No queda ningún comentario pendiente en esta ronda."
+
+msgid "No comments here"
+msgstr "Sin comentarios aquí"
+
+msgid "No comments yet."
+msgstr "Aún no hay comentarios."
+
+msgid "No route was found matching the URL and request method."
+msgstr "No se ha encontrado ninguna ruta que coincida."
+
+msgid "No tool modifies published content, files, users or plugins."
+msgstr ""
+"Ninguna herramienta modifica contenido publicado, archivos, usuarios ni "
+"plugins."
+
+msgid "No."
+msgstr "Nº"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Nothing here yet."
+msgstr "Nada por aquí todavía."
+
+msgid "Nothing matches this search."
+msgstr "Nada coincide con esta búsqueda."
+
+msgid "Nothing pending"
+msgstr "Nada pendiente"
+
+msgid "Notify about"
+msgstr "Avisar de"
+
+msgid "Only %s"
+msgstr "Solo %s"
+
+msgid "Only different threads from the same round can be merged."
+msgstr "Solo se pueden fusionar hilos distintos de la misma ronda."
+
+msgid "Open"
+msgstr "Abierto"
+
+msgid "Open %s"
+msgstr "Abrir %s"
+
+msgid "Open a round"
+msgstr "Abre una ronda"
+
+msgid "Open comment #%d"
+msgstr "Abrir comentario #%d"
+
+msgid "Open in Pautio"
+msgstr "Abrir en Pautio"
+
+msgid "Open or reopen a round"
+msgstr "Abrir o reabrir ronda"
+
+msgid "Open page"
+msgstr "Abrir página"
+
+msgid "Open round"
+msgstr "Abrir ronda"
+
+msgid ""
+"Open the site, press <b>Comment</b> in the bottom bar and click on any "
+"element."
+msgstr ""
+"Abre la web, pulsa <b>Comentar</b> en la barra inferior y haz clic sobre "
+"cualquier elemento."
+
+msgid "Other"
+msgstr "Otro"
+
+msgid "PHP template"
+msgstr "Plantilla PHP"
+
+msgid "Page"
+msgstr "Página"
+
+msgid "Page preview"
+msgstr "Vista previa de la página"
+
+msgid "Pautio — Visual feedback"
+msgstr "Pautio — Feedback visual"
+
+msgid "Pautio: comments hidden"
+msgstr "Pautio: comentarios ocultos"
+
+msgid "Pautio: comments on"
+msgstr "Pautio: comentarios activos"
+
+msgid "Pending"
+msgstr "Pendientes"
+
+msgid "Permission denied."
+msgstr "Sin permisos."
+
+msgid "Post"
+msgstr "Post"
+
+msgid "Powered by Pautio"
+msgstr "Con Pautio"
+
+msgid "Press \"Comment\" (or the C key) and click anywhere on the page."
+msgstr ""
+"Pulsa «Comentar» (o la tecla C) y haz clic sobre cualquier parte de la "
+"página."
+
+msgid "Preview · as it looks now"
+msgstr "Vista previa · así está ahora"
+
+msgid "Previous (←)"
+msgstr "Anterior (←)"
+
+msgid "Previous rounds"
+msgstr "Rondas anteriores"
+
+msgid "Priority"
+msgstr "Prioridad"
+
+msgid "Question"
+msgstr "Duda"
+
+msgid "Rejected."
+msgstr "Rechazado."
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "Reopen"
+msgstr "Reabrir"
+
+msgid "Reply"
+msgstr "Responder"
+
+msgid "Reply and resolve"
+msgstr "Responder y resolver"
+
+msgid "Reply sent and comment #%s resolved. Next pending:"
+msgstr "Respuesta enviada y comentario #%s resuelto. Siguiente pendiente:"
+
+msgid ""
+"Reply sent and comment #%s resolved. Nothing left pending in this round."
+msgstr ""
+"Respuesta enviada y comentario #%s resuelto. No queda nada pendiente en esta"
+" ronda."
+
+msgid "Reply sent."
+msgstr "Respuesta enviada."
+
+msgid "Reply to a comment"
+msgstr "Respuesta en un comentario"
+
+msgid "Reply…"
+msgstr "Responder…"
+
+msgid "Resolve"
+msgstr "Resolver"
+
+msgid "Resolved"
+msgstr "Resuelto"
+
+msgid "Review %s"
+msgstr "Revisión %s"
+
+msgid "Review link"
+msgstr "Enlace de revisión"
+
+msgid "Review of %s: leave your comments"
+msgstr "Revisión de %s: deja tus comentarios"
+
+msgid "Reviewer (Pautio)"
+msgstr "Revisor (Pautio)"
+
+msgid "Revoke"
+msgstr "Revocar"
+
+msgid "Round"
+msgstr "Ronda"
+
+msgid "Round closed"
+msgstr "Ronda cerrada"
+
+msgid "Round closed. The widget and the public endpoint are switched off."
+msgstr "Ronda cerrada. El widget y el endpoint público están apagados."
+
+msgid "Round deleted: %1$d comment(s) and %2$d guest(s) removed."
+msgstr "Ronda eliminada: %1$d comentario(s) y %2$d invitado(s) borrados."
+
+msgid "Round name"
+msgstr "Nombre de la ronda"
+
+msgid "Round not found."
+msgstr "Ronda no encontrada."
+
+msgid "Round opened"
+msgstr "Ronda abierta"
+
+msgid "Round opened. You can now comment on the site or invite your client."
+msgstr "Ronda abierta. Ya puedes comentar en la web o invitar a tu cliente."
+
+msgid "Round reopened"
+msgstr "Ronda reabierta"
+
+msgid "Round reopened."
+msgstr "Ronda reabierta."
+
+msgid "Round: %d open here"
+msgstr "Ronda: %d abiertos aquí"
+
+msgid "Rounds"
+msgstr "Rondas"
+
+msgid "Rounds & guests"
+msgstr "Rondas e invitados"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Save an https URL first."
+msgstr "Guarda primero una URL https."
+
+msgid "Save brand"
+msgstr "Guardar marca"
+
+msgid "Saved."
+msgstr "Guardado."
+
+msgid "Saving…"
+msgstr "Guardando…"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Security"
+msgstr "Seguridad"
+
+msgid "Selector"
+msgstr "Selector"
+
+msgid "Send it by email"
+msgstr "Enviárselo por email"
+
+msgid "Send test notification"
+msgstr "Enviar aviso de prueba"
+
+msgid "Sent with Pautio"
+msgstr "Enviado con Pautio"
+
+msgid "Show resolved"
+msgstr "Mostrar resueltos"
+
+msgid "Show the comment bar"
+msgstr "Mostrar la barra de comentarios"
+
+msgid "Showing %1$d of %2$d. Use search or filters to narrow down."
+msgstr "Mostrando %1$d de %2$d. Usa la búsqueda o los filtros para acotar."
+
+msgid "Sign out"
+msgstr "Salir"
+
+msgid "Slack message"
+msgstr "Mensaje de Slack"
+
+msgid "Someone"
+msgstr "Alguien"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Tablet"
+msgstr "Tablet"
+
+msgid "Take action"
+msgstr "Atiende"
+
+msgid "Team"
+msgstr "Equipo"
+
+msgid "Technical details"
+msgstr "Detalles técnicos"
+
+msgid "Template"
+msgstr "Plantilla"
+
+msgid "Test notification"
+msgstr "Aviso de prueba"
+
+msgid "Test notification sent."
+msgstr "Aviso de prueba enviado."
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "The anchor is missing."
+msgstr "Falta el anclaje."
+
+msgid ""
+"The comment bar is switched off and guest links stop working. Comments are "
+"kept and you can reopen the round."
+msgstr ""
+"Se apaga la barra de comentarios y los enlaces de invitado dejan de "
+"funcionar. Los comentarios se conservan y puedes reabrirla."
+
+msgid "The comment could not be saved."
+msgstr "No se pudo guardar el comentario."
+
+msgid "The comment is empty."
+msgstr "El comentario está vacío."
+
+msgid "The destination responded with code %d."
+msgstr "El destino respondió con el código %d."
+
+msgid ""
+"The element no longer exists: the dot marks the approximate position where "
+"the comment was made."
+msgstr ""
+"El elemento ya no está: el punto marca la posición aproximada donde se "
+"comentó."
+
+msgid ""
+"The element was not found in the current version of the page (it may have "
+"been changed)."
+msgstr ""
+"No se encuentra el elemento en la versión actual de la página (puede que ya "
+"se haya cambiado)."
+
+msgid "The email could not be sent (check your mail settings)."
+msgstr "No se pudo enviar el email (revisa la configuración de correo)."
+
+msgid "The page is taking a while to respond…"
+msgstr "La página tarda en responder…"
+
+msgid ""
+"The plugin includes no model or API keys: it exposes an MCP server and the "
+"intelligence comes from the client you connect (Claude Code, Hermes, "
+"Cursor…). Optional."
+msgstr ""
+"El plugin no incluye ningún modelo ni claves de API: expone un servidor MCP "
+"y la inteligencia la pone el cliente que conectes (Claude Code, Hermes, "
+"Cursor…). Opcional."
+
+msgid "The target thread is already merged into another one."
+msgstr "El hilo destino ya está fusionado en otro."
+
+msgid "There are no valid changes."
+msgstr "No hay cambios válidos."
+
+msgid "There is no open round."
+msgstr "No hay ronda abierta."
+
+msgid ""
+"They get a personal link: no account or password, valid for this round only."
+msgstr ""
+"Recibe un enlace personal: sin cuenta ni contraseña, solo para esta ronda."
+
+msgid ""
+"This comment is merged into <a href=\"%s\">another one</a>; continue there."
+msgstr "Este comentario está fusionado en <a href=\"%s\">otro</a>; continúa allí."
+
+msgid "This comment no longer exists."
+msgstr "Este comentario ya no existe."
+
+msgid "This round is closed."
+msgstr "Esta ronda está cerrada."
+
+msgid ""
+"This site does not allow itself to be shown inside the panel. Use \"View on "
+"site\"."
+msgstr "Esta web no permite mostrarse dentro del panel. Usa «Ver en la web»."
+
+msgid "This thread was merged into #%d; update that one instead."
+msgstr "El hilo está fusionado en el #%d; actualiza ese."
+
+msgid "This user is a Pautio agent and cannot log in."
+msgstr "Este usuario es un agente de Pautio y no puede iniciar sesión."
+
+msgid ""
+"This will delete <b>%d comment</b> with its replies, the guests and their "
+"activity. This cannot be undone: if you need it, download the JSON first."
+msgid_plural ""
+"This will delete <b>%d comments</b> with their replies, the guests and their"
+" activity. This cannot be undone: if you need it, download the JSON first."
+msgstr[0] ""
+"Se borrarán <b>%d comentario</b> con sus respuestas, los invitados y su "
+"actividad. No se puede deshacer: si lo necesitas, descarga antes el JSON."
+msgstr[1] ""
+"Se borrarán <b>%d comentarios</b> con sus respuestas, los invitados y su "
+"actividad. No se puede deshacer: si lo necesitas, descarga antes el JSON."
+
+msgid "Thread not found."
+msgstr "Hilo no encontrado."
+
+msgid "Tick the confirmation checkbox to delete the round."
+msgstr "Marca la casilla de confirmación para eliminar la ronda."
+
+msgid "To do"
+msgstr "Por atender"
+
+msgid "Too many changes in a row."
+msgstr "Demasiados cambios seguidos."
+
+msgid "Too many comments in a row."
+msgstr "Demasiados comentarios seguidos."
+
+msgid "Too many comments in a row. Please wait a few minutes."
+msgstr "Demasiados comentarios seguidos. Espera unos minutos."
+
+msgid "Tools the AI will see (%d)"
+msgstr "Herramientas que verá la IA (%d)"
+
+msgid "Unassigned"
+msgstr "Sin asignar"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "Unplaced"
+msgstr "Sin ubicar"
+
+msgid "Urgent"
+msgstr "Urgente"
+
+msgid "User / Application Password"
+msgstr "Usuario / Application Password"
+
+msgid "User agent"
+msgstr "User agent"
+
+msgid "View"
+msgstr "Ver"
+
+msgid "View comments"
+msgstr "Ver comentarios"
+
+msgid "View on site"
+msgstr "Ver en la web"
+
+msgid "View site"
+msgstr "Ver la web"
+
+msgid ""
+"Visual comments on your website in review rounds, an annotation inbox in wp-"
+"admin, and an MCP server to connect an AI."
+msgstr ""
+"Comentarios visuales sobre la web por rondas de revisión, bandeja de "
+"anotaciones en wp-admin y servidor MCP para conectar una IA."
+
+msgid "Webhook disabled (no URL)."
+msgstr "Webhook desactivado (sin URL)."
+
+msgid "Webhook notifications"
+msgstr "Avisos por webhook"
+
+msgid "Webhook saved."
+msgstr "Webhook guardado."
+
+msgid "What"
+msgstr "Qué"
+
+msgid "What would you change here?"
+msgstr "¿Qué cambiarías aquí?"
+
+msgid "When"
+msgstr "Cuándo"
+
+msgid "Where"
+msgstr "Dónde"
+
+msgid ""
+"While it is open, you and your guests will see the comment bar on the site. "
+"Only one can be open at a time."
+msgstr ""
+"Mientras esté abierta, tú y tus invitados veréis la barra de comentarios en "
+"la web. Solo puede haber una a la vez."
+
+msgid "White label"
+msgstr "Marca blanca"
+
+msgid "Who"
+msgstr "Quién"
+
+msgid ""
+"With the JSON format, every delivery carries the %1$s header (HMAC of the "
+"body with your secret key) so you can verify it comes from here. Key: %2$s"
+msgstr ""
+"Con el formato JSON, cada envío lleva la cabecera %1$s (HMAC del cuerpo con "
+"tu clave secreta) para que compruebes que viene de aquí. Clave: %2$s"
+
+msgid "Write a comment."
+msgstr "Escribe un comentario."
+
+msgid "Write a reply… (the client will see it)"
+msgstr "Escribe una respuesta… (la verá el cliente)"
+
+msgid "Write something before sending."
+msgstr "Escribe algo antes de enviar."
+
+msgid ""
+"You comment on the site; your client does it with a personal link, no "
+"account needed."
+msgstr "Tú comentas en la web; tu cliente, con un enlace personal sin cuenta."
+
+msgid "You do not have permission to do that."
+msgstr "Sin permisos."
+
+msgid "Your agency"
+msgstr "Tu agencia"
+
+msgid ""
+"Your client sees your name and logo in the comment bar and in emails, "
+"without the Pautio badge."
+msgstr ""
+"Tu cliente ve tu nombre y tu logo en la barra de comentarios y en los "
+"emails, sin la insignia de Pautio."
+
+msgid "approximate position"
+msgstr "posición aproximada"
+
+msgctxt "categories filter"
+msgid "All"
+msgstr "Todas"
+
+msgid "closed the round"
+msgstr "cerró la ronda"
+
+msgctxt "comment"
+msgid "(deleted)"
+msgstr "(eliminado)"
+
+msgid "created the MCP credential"
+msgstr "creó la credencial MCP"
+
+msgid "created the comment"
+msgstr "creó el comentario"
+
+msgid "deleted the round"
+msgstr "eliminó la ronda"
+
+msgctxt "devices filter"
+msgid "All"
+msgstr "Todos"
+
+msgid "due %s"
+msgstr "entrega %s"
+
+msgid "element not found in this view"
+msgstr "elemento no encontrado en esta vista"
+
+msgid "en"
+msgstr "es"
+
+msgid "footer"
+msgstr "pie"
+
+msgid "generated a new link for"
+msgstr "generó un enlace nuevo para"
+
+msgctxt "guest link status"
+msgid "Expired"
+msgstr "Caducado"
+
+msgctxt "guest status"
+msgid "Revoked"
+msgstr "Revocado"
+
+msgid "header"
+msgstr "cabecera"
+
+msgid "in #%d"
+msgstr "en #%d"
+
+msgctxt "inbox tab (plural)"
+msgid "Resolved"
+msgstr "Resueltos"
+
+msgctxt "inbox tab: all comments"
+msgid "All"
+msgstr "Todos"
+
+msgid "invited"
+msgstr "invitó a"
+
+msgid "logged in with their link"
+msgstr "entró con su enlace"
+
+msgid "merged the comment"
+msgstr "fusionó el comentario"
+
+msgid "never"
+msgstr "nunca"
+
+msgid "no guests"
+msgstr "sin invitados"
+
+msgctxt "noun: reply field label"
+msgid "Reply"
+msgstr "Respuesta"
+
+msgid "now"
+msgstr "ahora"
+
+msgid "opened the round"
+msgstr "abrió la ronda"
+
+msgid "popup"
+msgstr "popup"
+
+msgctxt "quotation marks around a text"
+msgid "“%s”"
+msgstr "«%s»"
+
+msgid "reopened the round"
+msgstr "reabrió la ronda"
+
+msgid "replied to the comment"
+msgstr "respondió en el comentario"
+
+msgid "revoked access for"
+msgstr "revocó el acceso de"
+
+msgid "revoked an MCP credential"
+msgstr "revocó una credencial MCP"
+
+msgctxt "round"
+msgid "(deleted)"
+msgstr "(eliminada)"
+
+msgctxt "round meta"
+msgid "Opened %s"
+msgstr "Abierta %s"
+
+msgctxt "round status"
+msgid "Closed"
+msgstr "Cerrada"
+
+msgctxt "round status"
+msgid "Open"
+msgstr "Abierta"
+
+msgctxt "table column (plural)"
+msgid "Resolved"
+msgstr "Resueltos"
+
+msgctxt "table column, feminine noun"
+msgid "Created"
+msgstr "Creada"
+
+msgctxt "thread status"
+msgid "Open"
+msgstr "Abierto"
+
+msgid "to send them the link"
+msgstr "para enviarle el enlace"
+
+msgctxt "tool type"
+msgid "Manage"
+msgstr "Gestión"
+
+msgctxt "tool type"
+msgid "Read"
+msgstr "Lectura"
+
+msgid "updated the comment"
+msgstr "actualizó el comentario"
+
+msgctxt "verb: submit button"
+msgid "Reply"
+msgstr "Responder"
+
+msgid "⌘/Ctrl + Enter to send"
+msgstr "⌘/Ctrl + Enter para enviar"
+
+msgid "✓ Saved"
+msgstr "✓ Guardado"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Pautio is free and open source. Every feature is included, with no license or account."
+msgstr "Pautio es gratuito y de código abierto. Incluye todas las funciones, sin licencia ni cuenta."
+
+msgid "Privacy: comments are stored on this site. Pautio only contacts an external service if you set up a webhook."
+msgstr "Privacidad: los comentarios se guardan en esta web. Pautio solo contacta con un servicio externo si configuras un webhook."
+
+msgid "This webhook is paused: it was not active before the update. Check the URL and save to start sending notifications."
+msgstr "Este webhook está en pausa porque no estaba activo antes de actualizar. Revisa la URL y guarda para empezar a enviar avisos."

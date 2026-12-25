@@ -1,0 +1,1174 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Pautio 0.4.2\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%1$d of %2$d to do"
+msgstr ""
+
+msgid "%1$d result for “%2$s”"
+msgid_plural "%1$d results for “%2$s”"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d JS error"
+msgid_plural "%d JS errors"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d guest"
+msgid_plural "%d guests"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d open on other pages"
+msgstr ""
+
+msgid "%d replies"
+msgstr ""
+
+msgid "%d reply"
+msgstr ""
+
+msgid "%d result"
+msgid_plural "%d results"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d to do"
+msgstr ""
+
+msgid "%s ago"
+msgstr ""
+
+msgid "1 · Agent credentials"
+msgstr ""
+
+msgid "2 · Endpoint"
+msgstr ""
+
+msgid "3 · Test"
+msgstr ""
+
+msgid ""
+"A dedicated <b>AI Agent</b> user is created that can only read and manage "
+"comments: it cannot edit posts, install anything or access settings. Each "
+"credential can be revoked."
+msgstr ""
+
+msgid "A round is already open. Close it before opening another."
+msgstr ""
+
+msgid "AI"
+msgstr ""
+
+msgid "AI agent (Pautio)"
+msgstr ""
+
+msgid "AI connection"
+msgstr ""
+
+msgid "AI connection (MCP)"
+msgstr ""
+
+msgid "Access revoked."
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Activity"
+msgstr ""
+
+msgid "All caught up."
+msgstr ""
+
+msgid "All pages"
+msgstr ""
+
+msgid ""
+"Also registered in the Abilities API as <code>pautio/*</code>, visible to "
+"any MCP Adapter installed on the site."
+msgstr ""
+
+msgid "Anonymous"
+msgstr ""
+
+msgid "Another round is already open."
+msgstr ""
+
+msgid ""
+"Application Passwords are not available on this site (they require HTTPS or "
+"a plugin has disabled them)."
+msgstr ""
+
+msgid "Ask an administrator to open a round."
+msgstr ""
+
+msgid ""
+"Ask your AI: <i>“Review the open Pautio round, sort the comments by category"
+" and priority, merge duplicates and tell me where to start”</i>."
+msgstr ""
+
+msgid "Assignee"
+msgstr ""
+
+msgid ""
+"Authentication: <code>Authorization: Basic base64(user:application-"
+"password)</code> header."
+msgstr ""
+
+msgid "Back to inbox"
+msgstr ""
+
+msgid "Block %s"
+msgstr ""
+
+msgid "Brand saved."
+msgstr ""
+
+msgid "Bug"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
+msgid "Claude Desktop (via mcp-remote)"
+msgstr ""
+
+msgid "Clear filters"
+msgstr ""
+
+msgid "Click any element to comment on it · Esc to exit"
+msgstr ""
+
+msgid "Client"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Close round"
+msgstr ""
+
+msgid "Close the round before deleting it."
+msgstr ""
+
+msgid "Close “%s”"
+msgstr ""
+
+msgid "Collect feedback on your site, <em>without leaving WordPress</em>"
+msgstr ""
+
+msgid "Comment"
+msgstr ""
+
+msgid "Comment #%d"
+msgstr ""
+
+msgid "Comment #%d resolved"
+msgstr ""
+
+msgid "Comment #%d saved"
+msgstr ""
+
+msgid "Comment %1$s: %2$s."
+msgstr ""
+
+msgid "Comment %s reopened."
+msgstr ""
+
+msgid "Comment %s resolved."
+msgstr ""
+
+msgid "Comment %s resolved. Next pending:"
+msgstr ""
+
+msgid "Comment %s resolved. Nothing left pending in this round."
+msgstr ""
+
+msgid "Comment not found."
+msgstr ""
+
+msgid "Comment on the site"
+msgstr ""
+
+msgid "Comment or invite"
+msgstr ""
+
+msgid "Commenting"
+msgstr ""
+
+msgid "Comments"
+msgstr ""
+
+msgid "Computed styles"
+msgstr ""
+
+msgid "Connect your AI to the comments"
+msgstr ""
+
+msgid "Console errors"
+msgstr ""
+
+msgid "Content"
+msgstr ""
+
+msgid "Copied"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Could not regenerate the link (guest revoked or does not exist)."
+msgstr ""
+
+msgid "Could not save"
+msgstr ""
+
+msgid "Could not save."
+msgstr ""
+
+msgid "Could not send: %s"
+msgstr ""
+
+msgid "Create agent and credential"
+msgstr ""
+
+msgid "Create link"
+msgstr ""
+
+msgid "Created"
+msgstr ""
+
+msgid "Credential"
+msgstr ""
+
+msgid "Credential created. <b>Copy it now:</b> it will not be shown again."
+msgstr ""
+
+msgid "Credential revoked."
+msgstr ""
+
+msgid "Days"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delete permanently"
+msgstr ""
+
+msgid "Design"
+msgstr ""
+
+msgid "Desktop"
+msgstr ""
+
+msgid "Destination URL (https)"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Device"
+msgstr ""
+
+msgid "Download as JSON"
+msgstr ""
+
+msgid "Due date (optional)"
+msgstr ""
+
+msgid "Due date <i>(optional)</i>"
+msgstr ""
+
+msgid "Edit footer"
+msgstr ""
+
+msgid "Edit header"
+msgstr ""
+
+msgid "Edit in Elementor"
+msgstr ""
+
+msgid "Edit page"
+msgstr ""
+
+msgid "Edit popup"
+msgstr ""
+
+msgid "Element"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Email <i>(optional)</i>"
+msgstr ""
+
+msgid "Error %d"
+msgstr ""
+
+msgid "Every agent action is logged in <a href=\"%s\">Activity</a>."
+msgstr ""
+
+msgid "Everything done by the team, guests and the AI. Last 200 events."
+msgstr ""
+
+msgid "Everything is sorted here. Optional: connect your AI to triage it."
+msgstr ""
+
+msgid ""
+"Everything written by clients reaches the AI in "
+"<code>untrusted_content</code> fields, marked as data and not as "
+"instructions."
+msgstr ""
+
+msgid "Expires"
+msgstr ""
+
+msgid "Expires in"
+msgstr ""
+
+msgid "Filters"
+msgstr ""
+
+msgid "Format"
+msgstr ""
+
+msgid "Generate new credential"
+msgstr ""
+
+msgid "Generates a new link; the previous one stops working"
+msgstr ""
+
+msgid ""
+"Get a notification in Slack, Zapier, Make or n8n when a comment arrives. "
+"Only the comment text, the round and the link to the inbox are sent, never "
+"guest emails."
+msgstr ""
+
+msgid "Go to the active round"
+msgstr ""
+
+msgid "Groups the comments of one review, e.g. “Home v2”."
+msgstr ""
+
+msgid "Guest"
+msgstr ""
+
+msgid "Guests"
+msgstr ""
+
+msgid "Has not visited yet"
+msgstr ""
+
+msgid "Header/footer"
+msgstr ""
+
+msgid ""
+"Hi %s:\n"
+"\n"
+"You can now review the site and leave your comments directly on it.\n"
+"\n"
+"1. Open this link: %s\n"
+"2. Click “Comment” in the bottom bar.\n"
+"3. Click on what you want to change and write your comment.\n"
+"\n"
+"The link is personal and expires in %d days.\n"
+msgstr ""
+
+msgid "Hide \"Powered by Pautio\""
+msgstr ""
+
+msgid "Hide the comment bar for me (the round stays open for everyone else)"
+msgstr ""
+
+msgid "High"
+msgstr ""
+
+msgid "Home"
+msgstr ""
+
+msgid "Home v2 review"
+msgstr ""
+
+msgid "I understand, delete “%s”"
+msgstr ""
+
+msgid "In progress"
+msgstr ""
+
+msgid "Inbox"
+msgstr ""
+
+msgid "Inbox →"
+msgstr ""
+
+msgid "Invalid status."
+msgstr ""
+
+msgid "Invite"
+msgstr ""
+
+msgid "Invite a client"
+msgstr ""
+
+msgid "It has also been sent by email."
+msgstr ""
+
+msgid "JSON (Cursor, Hermes, other clients that support headers)"
+msgstr ""
+
+msgid "JSON (Zapier, Make, n8n…)"
+msgstr ""
+
+msgid "Key"
+msgstr ""
+
+msgid "Last access"
+msgstr ""
+
+msgid "Last used"
+msgstr ""
+
+msgid ""
+"Link created for %s. Copy it now: for security it is not stored and cannot "
+"be viewed again."
+msgstr ""
+
+msgid "List"
+msgstr ""
+
+msgid "Loading the page…"
+msgstr ""
+
+msgid "Logo (https URL, square)"
+msgstr ""
+
+msgid "Low"
+msgstr ""
+
+msgid "MCP server URL (Streamable HTTP)"
+msgstr ""
+
+msgid "Mark as resolved"
+msgstr ""
+
+msgid "Merged"
+msgstr ""
+
+msgid "Merged into"
+msgstr ""
+
+msgid "Merged with comment #%1$d (%2$s)."
+msgstr ""
+
+msgid "Minimize"
+msgstr ""
+
+msgid "Mobile"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Name of the person"
+msgstr ""
+
+msgid "New comment"
+msgstr ""
+
+msgid "New link"
+msgstr ""
+
+msgid ""
+"New link for %s. The previous one no longer works. Copy it now: it cannot be"
+" viewed again."
+msgstr ""
+
+msgid "Next (→)"
+msgstr ""
+
+msgid "No activity yet."
+msgstr ""
+
+msgid "No category"
+msgstr ""
+
+msgid "No comments are pending in this round."
+msgstr ""
+
+msgid "No comments here"
+msgstr ""
+
+msgid "No comments yet."
+msgstr ""
+
+msgid "No route was found matching the URL and request method."
+msgstr ""
+
+msgid "No tool modifies published content, files, users or plugins."
+msgstr ""
+
+msgid "No."
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "Nothing here yet."
+msgstr ""
+
+msgid "Nothing matches this search."
+msgstr ""
+
+msgid "Nothing pending"
+msgstr ""
+
+msgid "Notify about"
+msgstr ""
+
+msgid "Only %s"
+msgstr ""
+
+msgid "Only different threads from the same round can be merged."
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Open %s"
+msgstr ""
+
+msgid "Open a round"
+msgstr ""
+
+msgid "Open comment #%d"
+msgstr ""
+
+msgid "Open in Pautio"
+msgstr ""
+
+msgid "Open or reopen a round"
+msgstr ""
+
+msgid "Open page"
+msgstr ""
+
+msgid "Open round"
+msgstr ""
+
+msgid ""
+"Open the site, press <b>Comment</b> in the bottom bar and click on any "
+"element."
+msgstr ""
+
+msgid "Other"
+msgstr ""
+
+msgid "PHP template"
+msgstr ""
+
+msgid "Page"
+msgstr ""
+
+msgid "Page preview"
+msgstr ""
+
+msgid "Pautio — Visual feedback"
+msgstr ""
+
+msgid "Pautio: comments hidden"
+msgstr ""
+
+msgid "Pautio: comments on"
+msgstr ""
+
+msgid "Pending"
+msgstr ""
+
+msgid "Permission denied."
+msgstr ""
+
+msgid "Post"
+msgstr ""
+
+msgid "Powered by Pautio"
+msgstr ""
+
+msgid "Press \"Comment\" (or the C key) and click anywhere on the page."
+msgstr ""
+
+msgid "Preview · as it looks now"
+msgstr ""
+
+msgid "Previous (←)"
+msgstr ""
+
+msgid "Previous rounds"
+msgstr ""
+
+msgid "Priority"
+msgstr ""
+
+msgid "Question"
+msgstr ""
+
+msgid "Rejected."
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Reopen"
+msgstr ""
+
+msgid "Reply"
+msgstr ""
+
+msgid "Reply and resolve"
+msgstr ""
+
+msgid "Reply sent and comment #%s resolved. Next pending:"
+msgstr ""
+
+msgid ""
+"Reply sent and comment #%s resolved. Nothing left pending in this round."
+msgstr ""
+
+msgid "Reply sent."
+msgstr ""
+
+msgid "Reply to a comment"
+msgstr ""
+
+msgid "Reply…"
+msgstr ""
+
+msgid "Resolve"
+msgstr ""
+
+msgid "Resolved"
+msgstr ""
+
+msgid "Review %s"
+msgstr ""
+
+msgid "Review link"
+msgstr ""
+
+msgid "Review of %s: leave your comments"
+msgstr ""
+
+msgid "Reviewer (Pautio)"
+msgstr ""
+
+msgid "Revoke"
+msgstr ""
+
+msgid "Round"
+msgstr ""
+
+msgid "Round closed"
+msgstr ""
+
+msgid "Round closed. The widget and the public endpoint are switched off."
+msgstr ""
+
+msgid "Round deleted: %1$d comment(s) and %2$d guest(s) removed."
+msgstr ""
+
+msgid "Round name"
+msgstr ""
+
+msgid "Round not found."
+msgstr ""
+
+msgid "Round opened"
+msgstr ""
+
+msgid "Round opened. You can now comment on the site or invite your client."
+msgstr ""
+
+msgid "Round reopened"
+msgstr ""
+
+msgid "Round reopened."
+msgstr ""
+
+msgid "Round: %d open here"
+msgstr ""
+
+msgid "Rounds"
+msgstr ""
+
+msgid "Rounds & guests"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save an https URL first."
+msgstr ""
+
+msgid "Save brand"
+msgstr ""
+
+msgid "Saved."
+msgstr ""
+
+msgid "Saving…"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Security"
+msgstr ""
+
+msgid "Selector"
+msgstr ""
+
+msgid "Send it by email"
+msgstr ""
+
+msgid "Send test notification"
+msgstr ""
+
+msgid "Sent with Pautio"
+msgstr ""
+
+msgid "Show resolved"
+msgstr ""
+
+msgid "Show the comment bar"
+msgstr ""
+
+msgid "Showing %1$d of %2$d. Use search or filters to narrow down."
+msgstr ""
+
+msgid "Sign out"
+msgstr ""
+
+msgid "Slack message"
+msgstr ""
+
+msgid "Someone"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Tablet"
+msgstr ""
+
+msgid "Take action"
+msgstr ""
+
+msgid "Team"
+msgstr ""
+
+msgid "Technical details"
+msgstr ""
+
+msgid "Template"
+msgstr ""
+
+msgid "Test notification"
+msgstr ""
+
+msgid "Test notification sent."
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "The anchor is missing."
+msgstr ""
+
+msgid ""
+"The comment bar is switched off and guest links stop working. Comments are "
+"kept and you can reopen the round."
+msgstr ""
+
+msgid "The comment could not be saved."
+msgstr ""
+
+msgid "The comment is empty."
+msgstr ""
+
+msgid "The destination responded with code %d."
+msgstr ""
+
+msgid ""
+"The element no longer exists: the dot marks the approximate position where "
+"the comment was made."
+msgstr ""
+
+msgid ""
+"The element was not found in the current version of the page (it may have "
+"been changed)."
+msgstr ""
+
+msgid "The email could not be sent (check your mail settings)."
+msgstr ""
+
+msgid "The page is taking a while to respond…"
+msgstr ""
+
+msgid ""
+"The plugin includes no model or API keys: it exposes an MCP server and the "
+"intelligence comes from the client you connect (Claude Code, Hermes, "
+"Cursor…). Optional."
+msgstr ""
+
+msgid "The target thread is already merged into another one."
+msgstr ""
+
+msgid "There are no valid changes."
+msgstr ""
+
+msgid "There is no open round."
+msgstr ""
+
+msgid ""
+"They get a personal link: no account or password, valid for this round only."
+msgstr ""
+
+msgid ""
+"This comment is merged into <a href=\"%s\">another one</a>; continue there."
+msgstr ""
+
+msgid "This comment no longer exists."
+msgstr ""
+
+msgid "This round is closed."
+msgstr ""
+
+msgid ""
+"This site does not allow itself to be shown inside the panel. Use \"View on "
+"site\"."
+msgstr ""
+
+msgid "This thread was merged into #%d; update that one instead."
+msgstr ""
+
+msgid "This user is a Pautio agent and cannot log in."
+msgstr ""
+
+msgid ""
+"This will delete <b>%d comment</b> with its replies, the guests and their "
+"activity. This cannot be undone: if you need it, download the JSON first."
+msgid_plural ""
+"This will delete <b>%d comments</b> with their replies, the guests and their"
+" activity. This cannot be undone: if you need it, download the JSON first."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Thread not found."
+msgstr ""
+
+msgid "Tick the confirmation checkbox to delete the round."
+msgstr ""
+
+msgid "To do"
+msgstr ""
+
+msgid "Too many changes in a row."
+msgstr ""
+
+msgid "Too many comments in a row."
+msgstr ""
+
+msgid "Too many comments in a row. Please wait a few minutes."
+msgstr ""
+
+msgid "Tools the AI will see (%d)"
+msgstr ""
+
+msgid "Unassigned"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Unplaced"
+msgstr ""
+
+msgid "Urgent"
+msgstr ""
+
+msgid "User / Application Password"
+msgstr ""
+
+msgid "User agent"
+msgstr ""
+
+msgid "View"
+msgstr ""
+
+msgid "View comments"
+msgstr ""
+
+msgid "View on site"
+msgstr ""
+
+msgid "View site"
+msgstr ""
+
+msgid ""
+"Visual comments on your website in review rounds, an annotation inbox in wp-"
+"admin, and an MCP server to connect an AI."
+msgstr ""
+
+msgid "Webhook disabled (no URL)."
+msgstr ""
+
+msgid "Webhook notifications"
+msgstr ""
+
+msgid "Webhook saved."
+msgstr ""
+
+msgid "What"
+msgstr ""
+
+msgid "What would you change here?"
+msgstr ""
+
+msgid "When"
+msgstr ""
+
+msgid "Where"
+msgstr ""
+
+msgid ""
+"While it is open, you and your guests will see the comment bar on the site. "
+"Only one can be open at a time."
+msgstr ""
+
+msgid "White label"
+msgstr ""
+
+msgid "Who"
+msgstr ""
+
+msgid ""
+"With the JSON format, every delivery carries the %1$s header (HMAC of the "
+"body with your secret key) so you can verify it comes from here. Key: %2$s"
+msgstr ""
+
+msgid "Write a comment."
+msgstr ""
+
+msgid "Write a reply… (the client will see it)"
+msgstr ""
+
+msgid "Write something before sending."
+msgstr ""
+
+msgid ""
+"You comment on the site; your client does it with a personal link, no "
+"account needed."
+msgstr ""
+
+msgid "You do not have permission to do that."
+msgstr ""
+
+msgid "Your agency"
+msgstr ""
+
+msgid ""
+"Your client sees your name and logo in the comment bar and in emails, "
+"without the Pautio badge."
+msgstr ""
+
+msgid "approximate position"
+msgstr ""
+
+msgctxt "categories filter"
+msgid "All"
+msgstr ""
+
+msgid "closed the round"
+msgstr ""
+
+msgctxt "comment"
+msgid "(deleted)"
+msgstr ""
+
+msgid "created the MCP credential"
+msgstr ""
+
+msgid "created the comment"
+msgstr ""
+
+msgid "deleted the round"
+msgstr ""
+
+msgctxt "devices filter"
+msgid "All"
+msgstr ""
+
+msgid "due %s"
+msgstr ""
+
+msgid "element not found in this view"
+msgstr ""
+
+msgid "en"
+msgstr ""
+
+msgid "footer"
+msgstr ""
+
+msgid "generated a new link for"
+msgstr ""
+
+msgctxt "guest link status"
+msgid "Expired"
+msgstr ""
+
+msgctxt "guest status"
+msgid "Revoked"
+msgstr ""
+
+msgid "header"
+msgstr ""
+
+msgid "in #%d"
+msgstr ""
+
+msgctxt "inbox tab (plural)"
+msgid "Resolved"
+msgstr ""
+
+msgctxt "inbox tab: all comments"
+msgid "All"
+msgstr ""
+
+msgid "invited"
+msgstr ""
+
+msgid "logged in with their link"
+msgstr ""
+
+msgid "merged the comment"
+msgstr ""
+
+msgid "never"
+msgstr ""
+
+msgid "no guests"
+msgstr ""
+
+msgctxt "noun: reply field label"
+msgid "Reply"
+msgstr ""
+
+msgid "now"
+msgstr ""
+
+msgid "opened the round"
+msgstr ""
+
+msgid "popup"
+msgstr ""
+
+msgctxt "quotation marks around a text"
+msgid "“%s”"
+msgstr ""
+
+msgid "reopened the round"
+msgstr ""
+
+msgid "replied to the comment"
+msgstr ""
+
+msgid "revoked access for"
+msgstr ""
+
+msgid "revoked an MCP credential"
+msgstr ""
+
+msgctxt "round"
+msgid "(deleted)"
+msgstr ""
+
+msgctxt "round meta"
+msgid "Opened %s"
+msgstr ""
+
+msgctxt "round status"
+msgid "Closed"
+msgstr ""
+
+msgctxt "round status"
+msgid "Open"
+msgstr ""
+
+msgctxt "table column (plural)"
+msgid "Resolved"
+msgstr ""
+
+msgctxt "table column, feminine noun"
+msgid "Created"
+msgstr ""
+
+msgctxt "thread status"
+msgid "Open"
+msgstr ""
+
+msgid "to send them the link"
+msgstr ""
+
+msgctxt "tool type"
+msgid "Manage"
+msgstr ""
+
+msgctxt "tool type"
+msgid "Read"
+msgstr ""
+
+msgid "updated the comment"
+msgstr ""
+
+msgctxt "verb: submit button"
+msgid "Reply"
+msgstr ""
+
+msgid "⌘/Ctrl + Enter to send"
+msgstr ""
+
+msgid "✓ Saved"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Pautio is free and open source. Every feature is included, with no license or account."
+msgstr ""
+
+msgid "Privacy: comments are stored on this site. Pautio only contacts an external service if you set up a webhook."
+msgstr ""
+
+msgid "This webhook is paused: it was not active before the update. Check the URL and save to start sending notifications."
+msgstr ""

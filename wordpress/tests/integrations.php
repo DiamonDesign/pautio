@@ -1,0 +1,14 @@
+<?php
+if (!defined('WP_CLI') || !WP_CLI || !defined('WP_HTTP_BLOCK_EXTERNAL') || !WP_HTTP_BLOCK_EXTERNAL || wp_parse_url(home_url(), PHP_URL_HOST)!=='127.0.0.1' || get_bloginfo('name')!=='QA') exit(1);
+function check_integration($v,$m){if(!$v) WP_CLI::error($m); WP_CLI::log('OK '.$m);}
+if(!defined('PAUTIO_WEBHOOK')) define('PAUTIO_WEBHOOK','https://example.test/receiver');
+check_integration(PAUTIO_WEBHOOK==='https://example.test/receiver','Test endpoint');
+wp_set_current_user(1); $round=PAU_Store::active_round(); check_integration((bool)$round,'Active round');
+function integration_request($method,$path,$data=[]){$r=new WP_REST_Request($method,'/pautio/v1/'.$path);$r->set_header('X-Pau','1');foreach($data as $k=>$v)$r->set_param($k,$v);return rest_do_request($r);}
+$r=integration_request('GET','integrations'); check_integration($r->get_status()===200 && $r->get_data()['webhook']===true && (int)$r->get_data()['project']===(int)$round['id'],'Admin status');
+$reviewer=get_user_by('login','inspect-qa'); check_integration((bool)$reviewer,'Reviewer fixture'); wp_set_current_user($reviewer->ID); check_integration(integration_request('GET','integrations')->get_status()===403,'Reviewer denied'); wp_set_current_user(1);
+set_transient('pau_mcp_recent_'.(int)$round['id'],1,DAY_IN_SECONDS); check_integration(integration_request('GET','integrations')->get_data()['mcp']===true,'MCP recent'); delete_transient('pau_mcp_recent_'.(int)$round['id']);
+global $wpdb; $table=PAU_Schema::table('threads'); $page=$wpdb->get_var($wpdb->prepare("SELECT url FROM {$table} WHERE round_id=%d AND status='open' AND design_change IS NOT NULL ORDER BY id DESC LIMIT 1",$round['id'])); check_integration(is_string($page) && $page!=='','Proposal fixture');
+$rows=PAU_Store::list_threads(['round_id'=>$round['id'],'status'=>'open','url'=>$page,'limit'=>500]); $expected=count(array_filter($rows,fn($t)=>!empty($t['design_change']))); $payload=null; $calls=0;
+add_filter('pre_http_request',function($pre,$args,$url)use(&$payload,&$calls){if($url!=='https://example.test/receiver')return new WP_Error('blocked','Unexpected HTTP'); ++$calls; $payload=json_decode($args['body'],true); check_integration($args['timeout']===4 && $args['redirection']===0,'Request constraints'); return ['headers'=>[],'body'=>'','response'=>['code'=>200,'message'=>'OK'],'cookies'=>[],'filename'=>null];},10,3);
+$r=integration_request('POST','integrations/send',['url'=>$page]); check_integration($r->get_status()===200 && $r->get_data()['count']===$expected && $expected>0,'Proposal count'); check_integration($calls===1 && $payload['source']==='pautio' && $payload['page']===PAU_Store::normalize_url($page) && count($payload['notes'])===$expected,'Webhook payload'); foreach($payload['notes'] as $note) check_integration($note['status']==='open' && !empty($note['design_change']) && PAU_Store::normalize_url($note['url'])===PAU_Store::normalize_url($page),'Page proposal');

@@ -1,0 +1,131 @@
+.inspect-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483644;
+}
+.inspect-ruler {
+  position: fixed;
+  pointer-events: auto;
+  background-color: #20232a;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #a4a8b2 0 1px,
+    transparent 1px 10px
+  );
+  opacity: 0.9;
+}
+.inspect-ruler-x {
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 16px;
+}
+.inspect-ruler-y {
+  top: 16px;
+  left: 0;
+  bottom: 0;
+  width: 16px;
+  background-image: repeating-linear-gradient(
+    0deg,
+    #a4a8b2 0 1px,
+    transparent 1px 10px
+  );
+}
+.inspect-guide {
+  position: fixed;
+  pointer-events: auto;
+  background: #00c8ff;
+}
+.inspect-guide-x {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  cursor: ew-resize;
+}
+.inspect-guide-y {
+  left: 0;
+  right: 0;
+  height: 2px;
+  cursor: ns-resize;
+}
+.inspect-canvas-handle {
+  position: fixed;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  border: 1px solid white;
+  border-radius: 4px;
+  background: #6658ed;
+  color: white;
+  font: 11px sans-serif;
+  min-width: 20px;
+  height: 20px;
+  cursor: ew-resize;
+}
+.inspect-docked {
+  position: fixed !important;
+  right: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  max-height: 100vh !important;
+  resize: horizontal;
+  overflow: auto;
+}
+@media (max-width: 600px) {
+  .inspect-docked {
+    top: auto !important;
+    left: 0 !important;
+    width: 100% !important;
+    max-height: 55vh !important;
+    resize: vertical;
+  }
+}
+.inspect-canvas-band {
+  position: fixed;
+  pointer-events: auto;
+  opacity: 0.35;
+}
+.inspect-margin-band {
+  background: #f5a244;
+}
+.inspect-padding-band {
+  background: #63c98a;
+}
+.inspect-canvas-band:hover {
+  opacity: 0.7;
+}
+.inspect-ruler-label {
+  position: absolute;
+  color: white;
+  font: 9px sans-serif;
+  pointer-events: none;
+}
+.inspect-docked {
+  direction: rtl;
+}
+.inspect-docked > * {
+  direction: ltr;
+}
+.ix-splitter {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  pointer-events: auto;
+  cursor: ew-resize;
+  touch-action: none;
+  z-index: 2147483647;
+}
+.ix-splitter:hover,
+.ix-splitter:focus-visible {
+  background: #7854f280;
+}
+.ix-splitter[hidden] {
+  display: none;
+}
+@media (min-width: 601px) {
+  .inspect.inspect-docked {
+    resize: none;
+    max-width: 72vw;
+  }
+}

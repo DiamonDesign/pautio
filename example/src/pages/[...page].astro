@@ -1,0 +1,24 @@
+---
+import {ClientRouter} from 'astro:transitions'
+import Hero from '../components/Hero.astro'
+export function getStaticPaths(){ return [{params:{page:undefined}},{params:{page:'estudio'}}] }
+const home=!Astro.params.page
+---
+<html lang="es">
+ <head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{home?'Inicio':'Estudio'}</title>
+  <ClientRouter/>
+ </head>
+ <body>
+  <header><b id="marca">Estudio Norte</b><span>Arquitectura · Bilbao</span></header>
+  <main><Hero home={home}/></main>
+ </body>
+</html>
+<style is:global>
+body{margin:0;background:#e6e5dc;color:#272b23;font-family:Arial,sans-serif;padding:0 6vw}
+header{display:flex;align-items:center;justify-content:space-between;padding:32px 0;border-bottom:1px solid;gap:12px}
+header span{font-size:14px}b{letter-spacing:-.05em;font-size:clamp(20px,3vw,34px)}
+h1{font:normal clamp(56px,12vw,180px)/.93 Georgia,serif;letter-spacing:-.07em;margin:10vh 0 6vh;max-width:9ch}
+a{display:inline-block;color:inherit;text-underline-offset:7px;font-size:22px}
+</style>

@@ -1,0 +1,65 @@
+export function mountInspect(target,options={}){
+  const find=v=>typeof v==='string'?document.querySelector(v):v
+  const mount=find(target),scope=find(options.scope)
+  if(!(mount instanceof HTMLElement)||!(scope instanceof Element)||scope.contains(mount)||mount.contains(scope))throw Error('Use separate mount and scope elements')
+  if(document.querySelector('#pau-root'))return ()=>{}
+  const host=document.createElement('div')
+  mount.append(host)
+  const root=host.attachShadow({mode:'open'}), PAGE={sandbox:true,theme:options.theme,scope,tools:['draw','rulers'].filter(k=>options.tools?.includes(k))}
+  const BOOT={actor:{canInspect:true},round:{id:'demo'}},D={},t=s=>s
+  const state={threads:[]},controller=new AbortController(),signal=controller.signal
+  function part(tag,cls){const n=document.createElement(tag);n.className=cls;root.append(n);return n}
+  part('style','').textContent=/*CSS*/ 
+  const bar=part('nav','bar'),hint=part('small','hint'),layer=part('div','notes')
+  const pageUrl=()=>location.pathname,breakpoint=()=>innerWidth<720?'mobile':'desktop'
+  const elText=n=>n.textContent.trim().slice(0,120),inspectContext=()=>({})
+  function buildAnchor(n){
+    const path=[]
+    for(let el=n;el&&el.parentElement;el=el.parentElement)path.unshift(':nth-child('+([...el.parentElement.children].indexOf(el)+1)+')')
+    return {selector:'html>'+path.join('>'),text:elText(n),tag:n.localName,bp:breakpoint()}
+  }
+  function showToast(message){hint.textContent=message}
+  function replaceThread(th){state.threads=[th,...state.threads.filter(t=>t.id!==th.id)]}
+  async function api(method,path,body){
+    if(method!=='POST'||path!=='threads')throw Error('Local demo')
+    const previous=body.design_change&&state.threads.find(t=>t.design_change?.draftId===body.design_change.draftId)
+    const id=previous?.id||state.threads.length+1
+    return {...structuredClone(body),id,number:id,status:'open',comments:[{body:body.body}]}
+  }
+  function renderAll(){
+    layer.replaceChildren()
+    for(const th of state.threads){const note=document.createElement('article');note.textContent=th.comments[0].body;layer.append(note);inspector.detail(note,th)}
+  }
+  const closeCard=()=>{},togglePanel=()=>{},openThread=()=>{},setMode=()=>{}
+  function renderBar(){bar.replaceChildren();inspector.toolbar()}
+  /*CORE*/
+  const inspector=createInspector()
+  renderBar()
+  function pick(n,x,y){
+    if(!scope.contains(n))return
+    if(!inspector.active()||root.querySelector('.inspect:not([hidden])'))inspector.reset()
+    inspector.edit(n,x,y)
+  }
+  scope.addEventListener('click',e=>{
+    if(e.altKey)return
+    e.preventDefault();e.stopPropagation()
+    pick(e.target,e.pageX,e.pageY)
+  },{capture:true,signal})
+  document.addEventListener('keydown',e=>{
+    if(!e.shiftKey||e.altKey||e.metaKey||e.ctrlKey||e.repeat||e.composedPath()[0].closest?.('input,textarea,select,[contenteditable]'))return
+    const tool=({KeyP:'draw',KeyR:'rulers'})[e.code]
+    if(tool&&PAGE.tools.includes(tool))bar.querySelector('[data-inspect="'+tool+'"]')?.click()
+  },{signal})
+  const initial=options.select?scope.querySelector(options.select):scope
+  if(initial)pick(initial,0,0)
+  const until=find(options.rulersUntil)
+  function scroll(){root.querySelector('.inspect-canvas')?.classList.toggle('past',until?until.getBoundingClientRect().top<0:scope.getBoundingClientRect().bottom<0)}
+  window.addEventListener('scroll',scroll,{signal});scroll()
+  function stop(){
+    if(signal.aborted)return
+    controller.abort();observer.disconnect();inspector.destroy();host.remove()
+  }
+  const observer=new MutationObserver(()=>{if(!host.isConnected||document.querySelector('#pau-root'))stop()})
+  observer.observe(document.documentElement,{childList:true,subtree:true})
+  return stop
+}

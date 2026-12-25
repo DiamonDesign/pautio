@@ -1,0 +1,38 @@
+.ix-custom-control,
+.ix-custom-tab {
+  padding: 10px;
+  border-top: 1px solid #ddd;
+}
+.ix-custom-control h4,
+.ix-custom-tab h4 {
+  margin: 0 0 8px;
+}
+.ix-custom-group {
+  border: 1px solid #ddd;
+  padding: 6px;
+  margin: 6px 0;
+}
+.ix-custom-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  margin: 4px 0;
+}
+.ix-custom-field input,
+.ix-custom-field select {
+  min-width: 0;
+  max-width: 60%;
+}
+.ix-tab-navigation {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.ix-tab-navigation button[aria-pressed='true'] {
+  background: #ffda69;
+  color: #171421;
+}
+.ix-custom-tab[hidden] {
+  display: none;
+}

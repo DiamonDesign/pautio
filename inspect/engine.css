@@ -1,0 +1,133 @@
+.inspect,
+.ix-detail {
+  font:
+    13px/1.45 'Pau Ubuntu',
+    system-ui,
+    sans-serif;
+  color: #201f2b;
+  background: white;
+  padding: 14px;
+  border: 1px solid #d5d4de;
+  border-radius: 16px;
+  pointer-events: auto;
+}
+.inspect {
+  position: fixed;
+  z-index: 2147483645;
+  right: 14px;
+  top: 14px;
+  width: min(340px, 94vw);
+  max-height: calc(100dvh - 100px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 12px 44px #201f2b30;
+}
+.inspect.ix-left {
+  left: 14px;
+  right: auto;
+}
+.ix-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 3px 0;
+}
+.ix-row span {
+  flex: 1;
+}
+.ix-row.ix-changed {
+  color: #6034b6;
+  background: #f2efff;
+}
+.inspect :is(input, textarea, select, button),
+.ix-detail button {
+  font: inherit;
+  background: #f1f2f6;
+  border: 1px solid transparent;
+  color: inherit;
+  padding: 5px;
+  border-radius: 7px;
+  min-height: 28px;
+  max-width: 100%;
+}
+.inspect :is(input, select, textarea):focus,
+.inspect button:hover,
+.ix-detail button:hover {
+  border-color: #8467ff;
+}
+.inspect input {
+  width: 74px;
+}
+.ix-row select {
+  width: 95px;
+}
+.inspect textarea {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+}
+.inspect button.ix-save {
+  width: 100%;
+  color: white;
+  background: #211e30;
+  font-weight: 600;
+  padding: 10px;
+}
+.inspect button:disabled {
+  opacity: 0.45;
+}
+.ix-mark {
+  position: fixed;
+  z-index: 2147483643;
+  pointer-events: none;
+  outline: 2px solid #8050ff;
+  outline-offset: 1px;
+}
+.ix-warning {
+  color: #b43032;
+}
+.ix-detail {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.ix-detail button {
+  margin: 6px 6px 0 0;
+}
+.bar:has([data-inspect]) {
+  max-width: 96vw;
+  overflow: auto;
+}
+.ix-group {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 10px;
+  color: #68677a;
+  margin-top: 8px;
+  padding: 4px 0;
+  border-top: 1px solid #eeedf4;
+}
+.inspect .ix-row {
+  padding: 2px 0;
+}
+.inspect .ix-row > span {
+  font-size: 12px;
+}
+.inspect .ix-row input[type='number'] {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.inspect button:focus-visible {
+  outline: 2px solid #6742d2;
+}
+.inspect > .ix-row:first-child {
+  position: sticky;
+  top: -14px;
+  background: white;
+  padding: 6px 0;
+  z-index: 1;
+}
+.inspect textarea {
+  min-height: 48px;
+}

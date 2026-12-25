@@ -1,0 +1,12 @@
+{
+  "name": "example",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "astro build"
+  },
+  "dependencies": {
+    "astro": "7.5.2",
+    "@pautio/astro": "0.7.0"
+  }
+}
