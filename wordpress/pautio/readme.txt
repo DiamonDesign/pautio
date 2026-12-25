@@ -1,4 +1,5 @@
 === Pautio – Visual Website Feedback ===
+Contributors: gorkaguirre
 Donate link: https://pautio.com/en/pricing
 Tags: visual feedback, website review, annotations, client feedback, design review
 Requires at least: 6.5
