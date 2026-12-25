@@ -1,9 +1,9 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-final class PAU_Design {
+final class Pautio_Design {
  public static function allowed() {
-  return current_user_can( 'pau_manage' ) && apply_filters( 'pau_inspect_enabled', true );
+  return current_user_can( 'pautio_manage' ) && apply_filters( 'pautio_inspect_enabled', true );
  }
  private static function shape( $data, $keys ) {
   if ( ! is_array( $data ) ) return false;
@@ -19,6 +19,7 @@ final class PAU_Design {
   return preg_match( '/^-?\d+(?:\.\d+)?(?:px|rem|em)$/D', $s ) && abs( (float) $s ) <= 4096;
  }
  public static function valid( $data ) {
+  if ( ! is_array( $data ) ) return false;
   $keys = array( 'version', 'scope', 'changes' );
   if ( array_key_exists( 'breakpointInfo', $data ) ) {
    $keys[] = 'breakpointInfo'; $i = $data['breakpointInfo'];

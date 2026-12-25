@@ -1,6 +1,6 @@
 (function () {
 	'use strict';
-	var D = window.PAU_I18N || {};
+	var D = window.PAUTIO_I18N || {};
 	function t(s) { var r = D[s] || s; for (var i = 1; i < arguments.length; i++) r = r.replace(/%[sd]/, arguments[i]); return r; }
 	document.documentElement.classList.add('pau-js');
 

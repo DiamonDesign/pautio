@@ -17,8 +17,8 @@ wp_set_current_user(1);
 mcp_qa('initialize',['protocolVersion'=>'2025-06-18']);
 $tools=mcp_qa('tools/list')['tools'];
 if(count($tools)!==8)WP_CLI::error('Nº herramientas');
-$round=PAU_Store::active_round();
-$threads=PAU_Store::list_threads(['round_id'=>$round['id'],'status'=>'all']);
+$round=Pautio_Store::active_round();
+$threads=Pautio_Store::list_threads(['round_id'=>$round['id'],'status'=>'all']);
 if(empty($threads))WP_CLI::error('Falta el hilo de prueba');
 $id=(int)$threads[0]['id'];
 foreach(['list_rounds'=>[],'list_threads'=>['status'=>'all'],'get_thread'=>['thread_id'=>$id],'get_page_context'=>['thread_id'=>$id],'get_round_summary'=>[],'update_thread'=>['thread_id'=>$id,'status'=>'open'],'reply_thread'=>['thread_id'=>$id,'body'=>'Respuesta por MCP']] as $name=>$args){
@@ -26,12 +26,12 @@ foreach(['list_rounds'=>[],'list_threads'=>['status'=>'all'],'get_thread'=>['thr
  WP_CLI::log('OK '.$name);
 }
 mcp_qa('tools/call',['name'=>'update_thread','arguments'=>['thread_id'=>$id,'status'=>'resolved']]);
-$comments=PAU_Store::get_comments($id);
-if(end($comments)['body']!=='Respuesta por MCP'||PAU_Store::get_thread($id)['status']!=='resolved')WP_CLI::error('Persistencia');
+$comments=Pautio_Store::get_comments($id);
+if(end($comments)['body']!=='Respuesta por MCP'||Pautio_Store::get_thread($id)['status']!=='resolved')WP_CLI::error('Persistencia');
 WP_CLI::success('MCP por REST local, escritura comprobada');
 
-$dup=PAU_Store::create_thread(['round_id'=>$round['id'],'url'=>'/?token=privado&ficha=2&utm_source=prueba'],'Duplicado de prueba',PAU_Auth::current_actor());
-if(is_wp_error($dup)||PAU_Store::get_thread($dup)['url']!=='/?ficha=2')WP_CLI::error('Normalización de URL');
+$dup=Pautio_Store::create_thread(['round_id'=>$round['id'],'url'=>'/?token=privado&ficha=2&utm_source=prueba'],'Duplicado de prueba',Pautio_Auth::current_actor());
+if(is_wp_error($dup)||Pautio_Store::get_thread($dup)['url']!=='/?ficha=2')WP_CLI::error('Normalización de URL');
 mcp_qa('tools/call',['name'=>'merge_threads','arguments'=>['source_id'=>$dup,'target_id'=>$id]]);
-if(PAU_Store::get_thread($dup)['status']!=='merged')WP_CLI::error('Fusión');
+if(Pautio_Store::get_thread($dup)['status']!=='merged')WP_CLI::error('Fusión');
 WP_CLI::success('Fusión y URL');

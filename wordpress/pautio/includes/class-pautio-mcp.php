@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
  * Autenticación: Application Passwords de WordPress (cabecera Authorization: Basic).
  * No depende del MCP Adapter: el plugin es autocontenido.
  */
-class PAU_MCP {
+class Pautio_MCP {
 
 	const PROTOCOL = '2025-06-18';
 
@@ -16,7 +16,7 @@ class PAU_MCP {
 		if ( ! is_user_logged_in() ) {
 			return new WP_Error( 'rest_not_logged_in', 'Authentication required (Application Password).', array( 'status' => 401 ) );
 		}
-		if ( ! current_user_can( 'pau_read' ) ) {
+		if ( ! current_user_can( 'pautio_read' ) ) {
 			return new WP_Error( 'rest_forbidden', 'This user does not have access to Pautio.', array( 'status' => 403 ) );
 		}
 		return true;
@@ -28,7 +28,7 @@ class PAU_MCP {
 
 	/** Para notificaciones JSON-RPC: 202 sin cuerpo. */
 	public static function maybe_empty_response( $served, $result, $request, $server ) {
-		if ( self::$empty_202 && 0 === strpos( $request->get_route(), '/' . PAU_Rest::NS . '/mcp' ) ) {
+		if ( self::$empty_202 && 0 === strpos( $request->get_route(), '/' . Pautio_Rest::NS . '/mcp' ) ) {
 			status_header( 202 );
 			return true;
 		}
@@ -40,7 +40,7 @@ class PAU_MCP {
 	 * En MCP debe responderse con un error JSON-RPC -32700: dejamos pasar la petición y lo resuelve handle().
 	 */
 	public static function allow_invalid_json( $response, $handler, $request ) {
-		if ( is_wp_error( $response ) && 'rest_invalid_json' === $response->get_error_code() && 0 === strpos( $request->get_route(), '/' . PAU_Rest::NS . '/mcp' ) ) {
+		if ( is_wp_error( $response ) && 'rest_invalid_json' === $response->get_error_code() && 0 === strpos( $request->get_route(), '/' . Pautio_Rest::NS . '/mcp' ) ) {
 			return null;
 		}
 		return $response;
@@ -109,7 +109,7 @@ class PAU_MCP {
 					'serverInfo'      => array(
 						'name'    => 'pautio',
 						'title'   => 'Pautio · ' . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
-						'version' => PAU_VERSION,
+						'version' => PAUTIO_VERSION,
 					),
 					'instructions'    => self::instructions(),
 				);
@@ -128,15 +128,15 @@ class PAU_MCP {
 				$name  = preg_replace( '/^pautio[_-]/', '', $name );
 				$name  = str_replace( '_', '-', $name );
 				$input = $params['arguments'] ?? array();
-				$res   = PAU_Tools::call( $name, is_array( $input ) ? $input : array() );
+				$res   = Pautio_Tools::call( $name, is_array( $input ) ? $input : array() );
 				if ( is_wp_error( $res ) ) {
 					$result = array(
 						'content' => array( array( 'type' => 'text', 'text' => 'Error: ' . $res->get_error_message() ) ),
 						'isError' => true,
 					);
 				} else {
-                    $round = PAU_Store::active_round();
-                    if ( $round ) set_transient( 'pau_mcp_recent_' . (int) $round['id'], 1, 60 );
+                    $round = Pautio_Store::active_round();
+                    if ( $round ) set_transient( 'pautio_mcp_recent_' . (int) $round['id'], 1, 60 );
 					$result = array(
 						'content'           => array( array( 'type' => 'text', 'text' => wp_json_encode( $res, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT ) ) ),
 						'structuredContent' => $res,
@@ -173,7 +173,7 @@ class PAU_MCP {
 
 	public static function tools_list() {
 		$out = array();
-		foreach ( PAU_Tools::definitions() as $name => $d ) {
+		foreach ( Pautio_Tools::definitions() as $name => $d ) {
 			if ( ! current_user_can( $d['cap'] ) ) {
 				continue;
 			}

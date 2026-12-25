@@ -5,9 +5,9 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-class PAU_Webhooks {
+class Pautio_Webhooks {
 
-	const OPT = 'pau_webhook';
+	const OPT = 'pautio_webhook';
 
 	/** Eventos disponibles: código => nombre visible (traducible, por eso es un método y no una constante). */
 	public static function events() {
@@ -23,10 +23,10 @@ class PAU_Webhooks {
 	private static $queue = array();
 
 	public static function init() {
-		add_action( 'pau_event', array( __CLASS__, 'queue' ), 10, 5 );
+		add_action( 'pautio_event', array( __CLASS__, 'queue' ), 10, 5 );
 		add_action( 'shutdown', array( __CLASS__, 'flush' ) );
-		add_action( 'admin_post_pau_webhook_save', array( __CLASS__, 'action_save' ) );
-		add_action( 'admin_post_pau_webhook_test', array( __CLASS__, 'action_test' ) );
+		add_action( 'admin_post_pautio_webhook_save', array( __CLASS__, 'action_save' ) );
+		add_action( 'admin_post_pautio_webhook_test', array( __CLASS__, 'action_test' ) );
 	}
 
 	public static function settings() {
@@ -68,15 +68,15 @@ class PAU_Webhooks {
 			'at'    => gmdate( 'c' ),
 		);
 		if ( 'round' === $object_type ) {
-			$r = PAU_Store::get_round( $id );
+			$r = Pautio_Store::get_round( $id );
 			$p['round'] = array( 'id' => $id, 'name' => $r ? $r['name'] : ( is_array( $after ) && isset( $after['name'] ) ? $after['name'] : '' ) );
 			$p['url']   = admin_url( 'admin.php?page=pautio-rounds' );
 			return $p;
 		}
-		$t = PAU_Store::get_thread( $id );
+		$t = Pautio_Store::get_thread( $id );
 		if ( $t ) {
-			$r = PAU_Store::get_round( $t['round_id'] );
-			$c = PAU_Store::get_comments( $id );
+			$r = Pautio_Store::get_round( $t['round_id'] );
+			$c = Pautio_Store::get_comments( $id );
 			$last = $c ? end( $c ) : null;
 			$p['round']  = array( 'id' => (int) $t['round_id'], 'name' => $r ? $r['name'] : '' );
 			$p['thread'] = array( 'id' => $id, 'number' => (int) $t['number'], 'page' => $t['url'], 'status' => $t['status'] );
@@ -110,7 +110,7 @@ class PAU_Webhooks {
 			'timeout'     => 5,
 			'redirection' => 0,
 			'blocking'    => $blocking,
-			'headers'     => array( 'Content-Type' => 'application/json', 'User-Agent' => 'Pautio/' . PAU_VERSION ),
+			'headers'     => array( 'Content-Type' => 'application/json', 'User-Agent' => 'Pautio/' . PAUTIO_VERSION ),
 			'body'        => $json,
 		);
 		if ( 'slack' !== $s['format'] && $s['secret'] ) {
@@ -134,7 +134,7 @@ class PAU_Webhooks {
 		if ( ! empty( $s['paused'] ) && '' !== $s['url'] ) {
 			echo '<div class="pau-flash pau-flash--warn" role="status"><p>' . esc_html__( 'This webhook is paused: it was not active before the update. Check the URL and save to start sending notifications.', 'pautio' ) . '</p></div>';
 		}
-		PAU_Admin::form_open( 'webhook_save', 'pau-stack' );
+		Pautio_Admin::form_open( 'webhook_save', 'pau-stack' );
 		echo '<label><span class="pau-label">' . esc_html__( 'Destination URL (https)', 'pautio' ) . '</span><input type="url" name="url" maxlength="500" value="' . esc_attr( $s['url'] ) . '" placeholder="https://hooks.slack.com/services/…"></label>';
 		echo '<label><span class="pau-label">' . esc_html__( 'Format', 'pautio' ) . '</span><select name="format" class="pau-select"><option value="json"' . selected( $s['format'], 'json', false ) . '>' . esc_html__( 'JSON (Zapier, Make, n8n…)', 'pautio' ) . '</option><option value="slack"' . selected( $s['format'], 'slack', false ) . '>' . esc_html__( 'Slack message', 'pautio' ) . '</option></select></label>';
 		echo '<fieldset class="pau-stack"><span class="pau-label">' . esc_html__( 'Notify about', 'pautio' ) . '</span>';
@@ -152,15 +152,16 @@ class PAU_Webhooks {
 		}
 		echo '<div><button class="pau-btn pau-btn--dark" type="submit">' . esc_html__( 'Save', 'pautio' ) . '</button></div></form>';
 		if ( self::ready( $s ) ) {
-			PAU_Admin::form_open( 'webhook_test', 'pau-inline' );
+			Pautio_Admin::form_open( 'webhook_test', 'pau-inline' );
 			echo '<button class="pau-btn pau-btn--ghost pau-btn--sm" type="submit">' . esc_html__( 'Send test notification', 'pautio' ) . '</button></form>';
 		}
 	}
 
 	public static function action_save() {
-		PAU_Admin::guard( 'webhook_save', 'manage_options' );
+		Pautio_Admin::guard( 'manage_options' );
+		check_admin_referer( 'pautio_webhook_save' );
 		$old = self::settings();
-		$url = isset( $_POST['url'] ) ? esc_url_raw( trim( wp_unslash( $_POST['url'] ) ), array( 'https' ) ) : '';
+		$url = isset( $_POST['url'] ) ? esc_url_raw( trim( wp_unslash( $_POST['url'] ) ), array( 'https' ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- esc_url_raw() sanitizes it.
 		$ev  = isset( $_POST['events'] ) ? array_values( array_intersect( array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['events'] ) ), array_keys( self::events() ) ) ) : array();
 		update_option(
 			self::OPT,
@@ -172,21 +173,22 @@ class PAU_Webhooks {
 			),
 			false
 		);
-		PAU_Admin::flash( 'success', $url ? __( 'Webhook saved.', 'pautio' ) : __( 'Webhook disabled (no URL).', 'pautio' ) );
-		wp_safe_redirect( PAU_Admin::page_url( 'settings' ) );
+		Pautio_Admin::flash( 'success', $url ? __( 'Webhook saved.', 'pautio' ) : __( 'Webhook disabled (no URL).', 'pautio' ) );
+		wp_safe_redirect( Pautio_Admin::page_url( 'settings' ) );
 		exit;
 	}
 
 	public static function action_test() {
-		PAU_Admin::guard( 'webhook_test', 'manage_options' );
+		Pautio_Admin::guard( 'manage_options' );
+		check_admin_referer( 'pautio_webhook_test' );
 		$s = self::settings();
 		if ( ! self::ready( $s ) ) {
-			PAU_Admin::flash( 'error', __( 'Save an https URL first.', 'pautio' ) );
+			Pautio_Admin::flash( 'error', __( 'Save an https URL first.', 'pautio' ) );
 		} else {
 			$r = self::send( $s, array( 'event' => 'test', 'site' => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), 'actor' => array( 'type' => 'system', 'name' => 'Pautio' ), 'at' => gmdate( 'c' ), 'text' => __( 'Test notification', 'pautio' ), 'url' => admin_url( 'admin.php?page=pautio' ) ), true );
-			true === $r ? PAU_Admin::flash( 'success', __( 'Test notification sent.', 'pautio' ) ) : PAU_Admin::flash( 'error', sprintf( /* translators: %s: error message */ __( 'Could not send: %s', 'pautio' ), $r ) );
+			true === $r ? Pautio_Admin::flash( 'success', __( 'Test notification sent.', 'pautio' ) ) : Pautio_Admin::flash( 'error', sprintf( /* translators: %s: error message */ __( 'Could not send: %s', 'pautio' ), $r ) );
 		}
-		wp_safe_redirect( PAU_Admin::page_url( 'settings' ) );
+		wp_safe_redirect( Pautio_Admin::page_url( 'settings' ) );
 		exit;
 	}
 }
