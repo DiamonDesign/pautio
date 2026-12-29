@@ -4,8 +4,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Capacidades, roles, magic links de invitados y actor actual.
  */
-class PAU_Auth {
+class Pautio_Auth {
 
+	// Estos nombres y el parámetro ?pau= no siguen el prefijo pautio_: ya están en navegadores y correos de clientes invitados.
 	const COOKIE      = 'pau_guest';
 	const FLAG_COOKIE = 'pau_on';
 
@@ -25,7 +26,7 @@ class PAU_Auth {
 
 	public static function is_agent( $user ) {
 		$user = $user instanceof WP_User ? $user : get_userdata( (int) $user );
-		return $user && in_array( 'pau_agent', (array) $user->roles, true );
+		return $user && in_array( 'pautio_agent', (array) $user->roles, true );
 	}
 
 	/** El agente solo puede usar las rutas REST de Pautio (y la Abilities API / MCP Adapter, que aplican sus propios permisos). */
@@ -39,19 +40,19 @@ class PAU_Auth {
 				return $result;
 			}
 		}
-		return new WP_Error( 'pau_agent_confined', 'This credential only grants access to Pautio.', array( 'status' => 403 ) );
+		return new WP_Error( 'pautio_agent_confined', 'This credential only grants access to Pautio.', array( 'status' => 403 ) );
 	}
 
 	public static function confine_agent_xmlrpc( $error, $user ) {
 		if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST && self::is_agent( $user ) ) {
-			$error->add( 'pau_agent_confined', 'This credential only grants access to Pautio.' );
+			$error->add( 'pautio_agent_confined', 'This credential only grants access to Pautio.' );
 		}
 	}
 
 	/** Nadie entra en wp-admin como agente (ni aunque alguien cambie su contraseña). */
 	public static function block_agent_login( $user ) {
 		if ( $user instanceof WP_User && self::is_agent( $user ) ) {
-			return new WP_Error( 'pau_agent_login', __( 'This user is a Pautio agent and cannot log in.', 'pautio' ) );
+			return new WP_Error( 'pautio_agent_login', __( 'This user is a Pautio agent and cannot log in.', 'pautio' ) );
 		}
 		return $user;
 	}
@@ -67,7 +68,7 @@ class PAU_Auth {
 
 	/** Al desactivar el plugin, las credenciales del agente dejan de funcionar (los filtros de arriba ya no corren). */
 	public static function revoke_agent_credentials() {
-		$id = (int) get_option( 'pau_agent_user', 0 );
+		$id = (int) get_option( 'pautio_agent_user', 0 );
 		if ( $id && class_exists( 'WP_Application_Passwords' ) && self::is_agent( $id ) ) {
 			WP_Application_Passwords::delete_all_application_passwords( $id );
 		}
@@ -76,55 +77,46 @@ class PAU_Auth {
 	public static function add_roles() {
 		$admin = get_role( 'administrator' );
 		if ( $admin ) {
-			foreach ( array( 'pau_read', 'pau_manage', 'pau_comment' ) as $cap ) {
+			foreach ( array( 'pautio_read', 'pautio_manage', 'pautio_comment' ) as $cap ) {
 				$admin->add_cap( $cap );
 			}
 		}
-		remove_role( 'pau_agent' );
+		remove_role( 'pautio_agent' );
 		add_role(
-			'pau_agent',
+			'pautio_agent',
 			__( 'AI agent (Pautio)', 'pautio' ),
 			array(
 				'read'       => true,
-				'pau_read'   => true,
-				'pau_manage' => true,
+				'pautio_read'   => true,
+				'pautio_manage' => true,
 			)
 		);
-		remove_role( 'pau_reviewer' );
+		remove_role( 'pautio_reviewer' );
 		add_role(
-			'pau_reviewer',
+			'pautio_reviewer',
 			__( 'Reviewer (Pautio)', 'pautio' ),
 			array(
 				'read'        => true,
-				'pau_comment' => true,
+				'pautio_comment' => true,
 			)
 		);
-	}
-
-	public static function remove_roles() {
-		remove_role( 'pau_agent' );
-		remove_role( 'pau_reviewer' );
-		$admin = get_role( 'administrator' );
-		if ( $admin ) {
-			foreach ( array( 'pau_read', 'pau_manage', 'pau_comment' ) as $cap ) {
-				$admin->remove_cap( $cap );
-			}
-		}
 	}
 
 	/**
 	 * ?pau=TOKEN → cookie + redirección limpia (el token no queda en la URL, ni en Referer ni en analítica).
 	 */
 	public static function handle_magic_link() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- The link's secret token is the credential; there is no session to protect yet.
 		if ( is_admin() || empty( $_GET['pau'] ) || ! is_string( $_GET['pau'] ) || 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) {
 			return;
 		}
 		$token = sanitize_text_field( wp_unslash( $_GET['pau'] ) );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput
 		if ( ! preg_match( '/^[a-f0-9]{48}$/', $token ) ) {
 			return;
 		}
-		$round = PAU_Store::active_round();
-		$guest = $round ? PAU_Store::find_guest_by_token( $token ) : null;
+		$round = Pautio_Store::active_round();
+		$guest = $round ? Pautio_Store::find_guest_by_token( $token ) : null;
 		$clean = remove_query_arg( 'pau' );
 
 		if ( $guest && $round && (int) $guest['round_id'] === (int) $round['id'] ) {
@@ -132,8 +124,8 @@ class PAU_Auth {
 			self::set_cookie( self::COOKIE, $token, $expires, true );
 			self::set_cookie( self::FLAG_COOKIE, '1', $expires, false );
 			$recent = $guest['last_seen_at'] && strtotime( $guest['last_seen_at'] . ' UTC' ) > time() - HOUR_IN_SECONDS;
-			PAU_Store::touch_guest( $guest['id'] );
-			$recent || PAU_Store::audit( array( 'type' => 'guest', 'id' => $guest['id'], 'name' => $guest['name'] ), 'guest.login', 'guest', $guest['id'] );
+			Pautio_Store::touch_guest( $guest['id'] );
+			$recent || Pautio_Store::audit( array( 'type' => 'guest', 'id' => $guest['id'], 'name' => $guest['name'] ), 'guest.login', 'guest', $guest['id'] );
 		}
 		nocache_headers();
 		wp_safe_redirect( $clean );
@@ -172,8 +164,8 @@ class PAU_Auth {
 		if ( empty( $_COOKIE[ self::COOKIE ] ) ) {
 			return null;
 		}
-		$round = PAU_Store::active_round();
-		$guest = PAU_Store::find_guest_by_token( sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE ] ) ) );
+		$round = Pautio_Store::active_round();
+		$guest = Pautio_Store::find_guest_by_token( sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE ] ) ) );
 		if ( $round && $guest && (int) $guest['round_id'] === (int) $round['id'] ) {
 			self::$guest = $guest;
 		}
@@ -181,10 +173,10 @@ class PAU_Auth {
 	}
 
 	public static function can_comment() {
-		if ( ! PAU_Store::active_round() ) {
+		if ( ! Pautio_Store::active_round() ) {
 			return false;
 		}
-		if ( is_user_logged_in() && current_user_can( 'pau_comment' ) ) {
+		if ( is_user_logged_in() && current_user_can( 'pautio_comment' ) ) {
 			return true;
 		}
 		return (bool) self::current_guest();
@@ -210,7 +202,7 @@ class PAU_Auth {
 		$actor = self::current_actor();
 		// Actor identificado: el límite es suyo, cambie de IP o no. Sin identificar: por IP.
 		$ip    = $actor['id'] ? '' : ( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' );
-		$key   = 'pau_rl_' . md5( $bucket . '|' . $actor['type'] . '|' . $actor['id'] . '|' . $ip );
+		$key   = 'pautio_rl_' . md5( $bucket . '|' . $actor['type'] . '|' . $actor['id'] . '|' . $ip );
 		$n     = (int) get_transient( $key );
 		if ( $n >= $max ) {
 			return true;

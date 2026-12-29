@@ -4,16 +4,16 @@ defined( 'ABSPATH' ) || exit;
 /**
  * REST /wp-json/pautio/v1
  * - Rutas del widget: solo existen si hay una ronda abierta (si no, 404 real de "ruta no encontrada").
- * - Ruta /mcp: siempre, requiere usuario autenticado (Application Password) con pau_read.
+ * - Ruta /mcp: siempre, requiere usuario autenticado (Application Password) con pautio_read.
  */
-class PAU_Rest {
+class Pautio_Rest {
 
 	const NS = 'pautio/v1';
 
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-		add_filter( 'rest_pre_serve_request', array( 'PAU_MCP', 'maybe_empty_response' ), 10, 4 );
-		add_filter( 'rest_request_before_callbacks', array( 'PAU_MCP', 'allow_invalid_json' ), 10, 3 );
+		add_filter( 'rest_pre_serve_request', array( 'Pautio_MCP', 'maybe_empty_response' ), 10, 4 );
+		add_filter( 'rest_request_before_callbacks', array( 'Pautio_MCP', 'allow_invalid_json' ), 10, 3 );
 		add_filter( 'rest_post_dispatch', array( __CLASS__, 'no_store' ), 10, 3 );
 	}
 
@@ -61,7 +61,7 @@ class PAU_Rest {
 			'rx'       => max( 0, min( 1, $num( 'rx' ) ) ),
 			'ry'       => max( 0, min( 1, $num( 'ry' ) ) ),
 			'abs'      => isset( $a['abs'] ) && is_array( $a['abs'] ) ? array_map( 'floatval', array_intersect_key( array_filter( $a['abs'], 'is_numeric' ), array_flip( array( 'x', 'y', 'dw' ) ) ) ) : array(),
-			'bp'       => in_array( $str( 'bp', 10 ), PAU_Store::BREAKPOINTS, true ) ? $str( 'bp', 10 ) : '',
+			'bp'       => in_array( $str( 'bp', 10 ), Pautio_Store::BREAKPOINTS, true ) ? $str( 'bp', 10 ) : '',
 			'v'        => 1,
 		);
 		return ( '' === $out['selector'] && '' === $out['xpath'] && '' === $out['eid'] && '' === $out['text'] ) ? null : $out;
@@ -96,18 +96,18 @@ class PAU_Rest {
 			array(
 				array(
 					'methods'             => 'POST',
-					'callback'            => array( 'PAU_MCP', 'handle' ),
-					'permission_callback' => array( 'PAU_MCP', 'permission' ),
+					'callback'            => array( 'Pautio_MCP', 'handle' ),
+					'permission_callback' => array( 'Pautio_MCP', 'permission' ),
 				),
 				array(
 					'methods'             => 'GET',
-					'callback'            => array( 'PAU_MCP', 'handle_get' ),
-					'permission_callback' => array( 'PAU_MCP', 'permission' ),
+					'callback'            => array( 'Pautio_MCP', 'handle_get' ),
+					'permission_callback' => array( 'Pautio_MCP', 'permission' ),
 				),
 			)
 		);
 
-		if ( ! PAU_Store::active_round() ) {
+		if ( ! Pautio_Store::active_round() ) {
 			return;
 		}
 
@@ -139,7 +139,7 @@ class PAU_Rest {
 
 	public static function widget_permission( WP_REST_Request $req ) {
 		// Cabecera propia: obliga a preflight CORS en peticiones cross-site (defensa CSRF extra a SameSite=Lax).
-		if ( '1' !== $req->get_header( 'x-pau' ) || ! PAU_Auth::can_comment() ) {
+		if ( '1' !== $req->get_header( 'x-pau' ) || ! Pautio_Auth::can_comment() ) {
 			return new WP_Error( 'rest_no_route', __( 'No route was found matching the URL and request method.', 'pautio' ), array( 'status' => 404 ) );
 		}
 		return true;
@@ -148,33 +148,33 @@ class PAU_Rest {
     public static function inspect_permission( WP_REST_Request $req ) {
         $permission = self::widget_permission( $req );
         if ( is_wp_error( $permission ) ) return $permission;
-        return PAU_Design::allowed() ? true : new WP_Error( 'pau_access', 'Inspect', array( 'status' => 403 ) );
+        return Pautio_Design::allowed() ? true : new WP_Error( 'pautio_access', 'Inspect', array( 'status' => 403 ) );
     }
     private static function webhook_url() {
         $url = defined( 'PAUTIO_WEBHOOK' ) ? (string) PAUTIO_WEBHOOK : '';
         return 'https' === strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) ) ? $url : '';
     }
     public static function integrations() {
-        $round = PAU_Store::active_round();
-        return array( 'mcp' => (bool) get_transient( 'pau_mcp_recent_' . (int) $round['id'] ), 'webhook' => (bool) self::webhook_url(), 'automatic' => defined( 'PAUTIO_WEBHOOK_AUTO' ) && true === PAUTIO_WEBHOOK_AUTO, 'project' => (int) $round['id'] );
+        $round = Pautio_Store::active_round();
+        return array( 'mcp' => (bool) get_transient( 'pautio_mcp_recent_' . (int) $round['id'] ), 'webhook' => (bool) self::webhook_url(), 'automatic' => defined( 'PAUTIO_WEBHOOK_AUTO' ) && true === PAUTIO_WEBHOOK_AUTO, 'project' => (int) $round['id'] );
     }
     public static function integrations_send( WP_REST_Request $req ) {
         $page = $req->get_param( 'url' );
-        if ( ! is_string( $page ) || '' === trim( $page ) ) return new WP_Error( 'pau_invalid', 'Invalid page', array( 'status' => 400 ) );
+        if ( ! is_string( $page ) || '' === trim( $page ) ) return new WP_Error( 'pautio_invalid', 'Invalid page', array( 'status' => 400 ) );
         return self::send_webhook( $page );
     }
     private static function send_webhook( $page, $only = 0 ) {
         $endpoint = self::webhook_url();
-        if ( ! $endpoint ) return new WP_Error( 'pau_webhook', 'Webhook not configured', array( 'status' => 400 ) );
-        $round = PAU_Store::active_round();
+        if ( ! $endpoint ) return new WP_Error( 'pautio_webhook', 'Webhook not configured', array( 'status' => 400 ) );
+        $round = Pautio_Store::active_round();
         $notes = array(); $offset = 0;
         do {
-            $rows = PAU_Store::list_threads( array( 'round_id' => $round['id'], 'status' => 'open', 'url' => $page, 'limit' => 500, 'offset' => $offset ), $total );
-            foreach ( $rows as $thread ) if ( ( ! $only || (int) $only === (int) $thread['id'] ) && ! empty( $thread['design_change'] ) ) $notes[] = self::thread_for_widget( $thread, PAU_Store::get_comments( $thread['id'] ) );
+            $rows = Pautio_Store::list_threads( array( 'round_id' => $round['id'], 'status' => 'open', 'url' => $page, 'limit' => 500, 'offset' => $offset ), $total );
+            foreach ( $rows as $thread ) if ( ( ! $only || (int) $only === (int) $thread['id'] ) && ! empty( $thread['design_change'] ) ) $notes[] = self::thread_for_widget( $thread, Pautio_Store::get_comments( $thread['id'] ) );
             $offset += count( $rows );
         } while ( count( $rows ) && $offset < $total );
-        $response = wp_safe_remote_post( $endpoint, array( 'timeout' => 4, 'redirection' => 0, 'headers' => array( 'Content-Type' => 'application/json' ), 'body' => wp_json_encode( array( 'source' => 'pautio', 'page' => PAU_Store::normalize_url( $page ), 'notes' => $notes ) ) ) );
-        if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) < 200 || wp_remote_retrieve_response_code( $response ) >= 300 ) return new WP_Error( 'pau_webhook_failed', 'Webhook delivery failed', array( 'status' => 502 ) );
+        $response = wp_safe_remote_post( $endpoint, array( 'timeout' => 4, 'redirection' => 0, 'headers' => array( 'Content-Type' => 'application/json' ), 'body' => wp_json_encode( array( 'source' => 'pautio', 'page' => Pautio_Store::normalize_url( $page ), 'notes' => $notes ) ) ) );
+        if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) < 200 || wp_remote_retrieve_response_code( $response ) >= 300 ) return new WP_Error( 'pautio_webhook_failed', 'Webhook delivery failed', array( 'status' => 502 ) );
         return array( 'count' => count( $notes ) );
     }
 
@@ -184,11 +184,11 @@ class PAU_Rest {
 			'number'     => $t['number'],
 			'url'        => $t['url'],
 			'anchor'     => $t['anchor'],
-            'design_change' => PAU_Design::allowed() ? $t['design_change'] : null,
+            'design_change' => Pautio_Design::allowed() ? $t['design_change'] : null,
 			'breakpoint' => $t['breakpoint'],
 			'status'     => $t['status'],
 			'author'     => $t['created_by_name'],
-			'created_at' => PAU_Store::iso( $t['created_at'] ),
+			'created_at' => Pautio_Store::iso( $t['created_at'] ),
 			'comments'   => array_map(
 				static function ( $c ) {
 					return array(
@@ -196,7 +196,7 @@ class PAU_Rest {
 						'author'      => $c['author_name'],
 						'author_type' => $c['author_type'],
 						'body'        => $c['body'],
-						'created_at'  => PAU_Store::iso( $c['created_at'] ),
+						'created_at'  => Pautio_Store::iso( $c['created_at'] ),
 					);
 				},
 				$comments
@@ -205,32 +205,32 @@ class PAU_Rest {
 	}
 
 	private static function load_active_thread( $id ) {
-		$t     = PAU_Store::get_thread( (int) $id );
-		$round = PAU_Store::active_round();
+		$t     = Pautio_Store::get_thread( (int) $id );
+		$round = Pautio_Store::active_round();
 		if ( ! $t || ! $round || $t['round_id'] !== (int) $round['id'] ) {
-			return new WP_Error( 'pau_not_found', __( 'Comment not found.', 'pautio' ), array( 'status' => 404 ) );
+			return new WP_Error( 'pautio_not_found', __( 'Comment not found.', 'pautio' ), array( 'status' => 404 ) );
 		}
 		return $t;
 	}
 
 	public static function boot() {
-		$round = PAU_Store::active_round();
-		$actor = PAU_Auth::current_actor();
+		$round = Pautio_Store::active_round();
+		$actor = Pautio_Auth::current_actor();
 		return array(
 			'round' => array(
 				'id'     => (int) $round['id'],
 				'name'   => $round['name'],
-				'due_at' => PAU_Store::iso( $round['due_at'] ),
+				'due_at' => Pautio_Store::iso( $round['due_at'] ),
 			),
-			'actor' => array( 'canInspect' => PAU_Design::allowed(), 'type' => $actor['type'], 'name' => $actor['name'] ),
-			'brand' => PAU_Brand::boot(),
+			'actor' => array( 'canInspect' => Pautio_Design::allowed(), 'type' => $actor['type'], 'name' => $actor['name'] ),
+			'brand' => Pautio_Brand::boot(),
 		);
 	}
 
 	public static function get_threads( WP_REST_Request $req ) {
-		$round   = PAU_Store::active_round();
-		$url     = PAU_Store::normalize_url( (string) $req->get_param( 'url' ) );
-		$threads = PAU_Store::list_threads(
+		$round   = Pautio_Store::active_round();
+		$url     = Pautio_Store::normalize_url( (string) $req->get_param( 'url' ) );
+		$threads = Pautio_Store::list_threads(
 			array(
 				'round_id' => $round['id'],
 				'url'      => $url,
@@ -240,12 +240,12 @@ class PAU_Rest {
 		);
 		// Comentarios sobre cabecera o pie de Elementor: esas plantillas salen en todas las páginas.
 		$seen = array_flip( wp_list_pluck( $threads, 'id' ) );
-		foreach ( PAU_Store::global_threads( $round['id'] ) as $g ) {
+		foreach ( Pautio_Store::global_threads( $round['id'] ) as $g ) {
 			if ( ! isset( $seen[ $g['id'] ] ) ) {
 				$threads[] = $g;
 			}
 		}
-		$comments = PAU_Store::comments_for( wp_list_pluck( $threads, 'id' ) );
+		$comments = Pautio_Store::comments_for( wp_list_pluck( $threads, 'id' ) );
 		$out      = array();
 		foreach ( $threads as $t ) {
 			$item           = self::thread_for_widget( $t, $comments[ $t['id'] ] ?? array() );
@@ -254,7 +254,7 @@ class PAU_Rest {
 		}
 		return array(
 			'threads'     => $out,
-			'other_pages' => PAU_Store::other_pages_count( $round['id'], $url ),
+			'other_pages' => Pautio_Store::other_pages_count( $round['id'], $url ),
 		);
 	}
 
@@ -272,23 +272,23 @@ class PAU_Rest {
 
 	public static function create_thread( WP_REST_Request $req ) {
 		if ( '' !== (string) $req->get_param( 'website' ) ) {
-			return new WP_Error( 'pau_spam', __( 'Rejected.', 'pautio' ), array( 'status' => 400 ) );
+			return new WP_Error( 'pautio_spam', __( 'Rejected.', 'pautio' ), array( 'status' => 400 ) );
 		}
-		if ( PAU_Auth::rate_limited( 'thread', 40, 600 ) ) {
-			return new WP_Error( 'pau_rate', __( 'Too many comments in a row. Please wait a few minutes.', 'pautio' ), array( 'status' => 429 ) );
+		if ( Pautio_Auth::rate_limited( 'thread', 40, 600 ) ) {
+			return new WP_Error( 'pautio_rate', __( 'Too many comments in a row. Please wait a few minutes.', 'pautio' ), array( 'status' => 429 ) );
 		}
 		$body = (string) $req->get_param( 'body' );
 		if ( '' === trim( $body ) ) {
-			return new WP_Error( 'pau_empty', __( 'Write a comment.', 'pautio' ), array( 'status' => 400 ) );
+			return new WP_Error( 'pautio_empty', __( 'Write a comment.', 'pautio' ), array( 'status' => 400 ) );
 		}
 		$design = $req->get_param( 'design_change' );
         if ( null !== $design ) {
-            if ( ! PAU_Design::allowed() ) return new WP_Error( 'pau_access', 'Inspect', array( 'status' => 403 ) );
-            if ( ! PAU_Design::valid( $design ) ) return new WP_Error( 'pau_invalid', 'Invalid proposal', array( 'status' => 400 ) );
+            if ( ! Pautio_Design::allowed() ) return new WP_Error( 'pautio_access', 'Inspect', array( 'status' => 403 ) );
+            if ( ! Pautio_Design::valid( $design ) ) return new WP_Error( 'pautio_invalid', 'Invalid proposal', array( 'status' => 400 ) );
         }
         $anchor = self::clean_anchor( self::clean_json( $req->get_param( 'anchor' ), 4000 ) );
 		if ( ! $anchor ) {
-			return new WP_Error( 'pau_anchor', __( 'The anchor is missing.', 'pautio' ), array( 'status' => 400 ) );
+			return new WP_Error( 'pautio_anchor', __( 'The anchor is missing.', 'pautio' ), array( 'status' => 400 ) );
 		}
 
 		$context = self::clean_json( $req->get_param( 'context' ), 2000 );
@@ -326,8 +326,8 @@ class PAU_Rest {
 			);
 		}
 
-		$round = PAU_Store::active_round();
-		$id    = PAU_Store::create_thread(
+		$round = Pautio_Store::active_round();
+		$id    = Pautio_Store::create_thread(
 			array(
 				'round_id'   => $round['id'],
 				'url'        => (string) $req->get_param( 'url' ),
@@ -343,14 +343,14 @@ class PAU_Rest {
 				'env'        => self::clean_env( self::clean_json( $req->get_param( 'env' ), 8000 ) ),
 			),
 			$body,
-			PAU_Auth::current_actor()
+			Pautio_Auth::current_actor()
 		);
 		if ( is_wp_error( $id ) ) {
 			return $id;
 		}
-		$t = PAU_Store::get_thread( $id );
+		$t = Pautio_Store::get_thread( $id );
         if ( $design && defined( 'PAUTIO_WEBHOOK_AUTO' ) && true === PAUTIO_WEBHOOK_AUTO && self::webhook_url() ) self::send_webhook( $t['url'], $id );
-		return self::thread_for_widget( $t, PAU_Store::get_comments( $id ) );
+		return self::thread_for_widget( $t, Pautio_Store::get_comments( $id ) );
 	}
 
 	public static function add_comment( WP_REST_Request $req ) {
@@ -358,15 +358,15 @@ class PAU_Rest {
 		if ( is_wp_error( $t ) ) {
 			return $t;
 		}
-		if ( PAU_Auth::rate_limited( 'comment', 60, 600 ) ) {
-			return new WP_Error( 'pau_rate', __( 'Too many comments in a row.', 'pautio' ), array( 'status' => 429 ) );
+		if ( Pautio_Auth::rate_limited( 'comment', 60, 600 ) ) {
+			return new WP_Error( 'pautio_rate', __( 'Too many comments in a row.', 'pautio' ), array( 'status' => 429 ) );
 		}
-		$r = PAU_Store::add_comment( $t['id'], (string) $req->get_param( 'body' ), PAU_Auth::current_actor() );
+		$r = Pautio_Store::add_comment( $t['id'], (string) $req->get_param( 'body' ), Pautio_Auth::current_actor() );
 		if ( is_wp_error( $r ) ) {
 			$r->add_data( array( 'status' => 400 ) );
 			return $r;
 		}
-		return self::thread_for_widget( PAU_Store::get_thread( $t['id'] ), PAU_Store::get_comments( $t['id'] ) );
+		return self::thread_for_widget( Pautio_Store::get_thread( $t['id'] ), Pautio_Store::get_comments( $t['id'] ) );
 	}
 
 	public static function set_status( WP_REST_Request $req ) {
@@ -376,17 +376,17 @@ class PAU_Rest {
 		}
 		$status = (string) $req->get_param( 'status' );
 		if ( ! in_array( $status, array( 'open', 'resolved' ), true ) ) {
-			return new WP_Error( 'pau_invalid', __( 'Invalid status.', 'pautio' ), array( 'status' => 400 ) );
+			return new WP_Error( 'pautio_invalid', __( 'Invalid status.', 'pautio' ), array( 'status' => 400 ) );
 		}
-		if ( PAU_Auth::rate_limited( 'status', 60, 600 ) ) {
-			return new WP_Error( 'pau_rate', __( 'Too many changes in a row.', 'pautio' ), array( 'status' => 429 ) );
+		if ( Pautio_Auth::rate_limited( 'status', 60, 600 ) ) {
+			return new WP_Error( 'pautio_rate', __( 'Too many changes in a row.', 'pautio' ), array( 'status' => 429 ) );
 		}
-		PAU_Store::update_thread( $t['id'], array( 'status' => $status ), PAU_Auth::current_actor() );
-		return self::thread_for_widget( PAU_Store::get_thread( $t['id'] ), PAU_Store::get_comments( $t['id'] ) );
+		Pautio_Store::update_thread( $t['id'], array( 'status' => $status ), Pautio_Auth::current_actor() );
+		return self::thread_for_widget( Pautio_Store::get_thread( $t['id'] ), Pautio_Store::get_comments( $t['id'] ) );
 	}
 
 	public static function guest_logout() {
-		PAU_Auth::clear_guest_cookies();
+		Pautio_Auth::clear_guest_cookies();
 		return array( 'ok' => true );
 	}
 }

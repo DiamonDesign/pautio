@@ -1,11 +1,13 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Pautio stores its data in its own tables, which have no WordPress API; reads must be fresh because clients and team comment at the same time.
+
 /**
  * Acceso a datos: rondas, hilos, comentarios, invitados y auditoría.
  * Un "actor" es array( 'type' => user|guest|agent, 'id' => int, 'name' => string ).
  */
-class PAU_Store {
+class Pautio_Store {
 
 	const STATUSES   = array( 'open', 'in_progress', 'resolved', 'merged' );
 	const PRIORITIES = array( 'baja', 'normal', 'alta', 'urgente' );
@@ -23,10 +25,15 @@ class PAU_Store {
 		return gmdate( 'c', strtotime( $mysql_gmt . ' UTC' ) );
 	}
 
+	/** Lista de marcadores para IN (…): «%d,%d,%d». */
+	private static function placeholders( array $values, $type ) {
+		return implode( ',', array_fill( 0, count( $values ), $type ) );
+	}
+
 	/* ---------------------------------------------------------------- Rondas */
 
 	public static function active_round() {
-		$id = (int) get_option( 'pau_active_round', 0 );
+		$id = (int) get_option( 'pautio_active_round', 0 );
 		if ( ! $id ) {
 			return null;
 		}
@@ -39,20 +46,20 @@ class PAU_Store {
 
 	public static function get_round( $id ) {
 		global $wpdb;
-		$t = PAU_Schema::table( 'rounds' );
-		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE id = %d", $id ), ARRAY_A );
+		$t = Pautio_Schema::table( 'rounds' );
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE id = %d", $t, $id ), ARRAY_A );
 	}
 
 	public static function list_rounds() {
 		global $wpdb;
-		$t = PAU_Schema::table( 'rounds' );
-		return $wpdb->get_results( "SELECT * FROM {$t} ORDER BY id DESC LIMIT 200", ARRAY_A );
+		$t = Pautio_Schema::table( 'rounds' );
+		return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i ORDER BY id DESC LIMIT 200", $t ), ARRAY_A );
 	}
 
 	public static function create_round( $name, $due_at, $actor ) {
 		global $wpdb;
 		if ( self::active_round() ) {
-			return new WP_Error( 'pau_round_open', __( 'A round is already open. Close it before opening another.', 'pautio' ) );
+			return new WP_Error( 'pautio_round_open', __( 'A round is already open. Close it before opening another.', 'pautio' ) );
 		}
 		$name = sanitize_text_field( $name );
 		if ( '' === $name ) {
@@ -60,7 +67,7 @@ class PAU_Store {
 			$name = sprintf( __( 'Review %s', 'pautio' ), wp_date( 'j M Y' ) );
 		}
 		$wpdb->insert(
-			PAU_Schema::table( 'rounds' ),
+			Pautio_Schema::table( 'rounds' ),
 			array(
 				'name'       => mb_substr( $name, 0, 190 ),
 				'status'     => 'open',
@@ -70,7 +77,7 @@ class PAU_Store {
 			)
 		);
 		$id = (int) $wpdb->insert_id;
-		update_option( 'pau_active_round', $id, true );
+		update_option( 'pautio_active_round', $id, true );
 		self::audit( $actor, 'round.create', 'round', $id, null, array( 'name' => $name ) );
 		return $id;
 	}
@@ -79,19 +86,19 @@ class PAU_Store {
 		global $wpdb;
 		$round = self::get_round( $id );
 		if ( ! $round ) {
-			return new WP_Error( 'pau_not_found', __( 'Round not found.', 'pautio' ) );
+			return new WP_Error( 'pautio_not_found', __( 'Round not found.', 'pautio' ) );
 		}
 		if ( 'open' === $status ) {
 			$active = self::active_round();
 			if ( $active && (int) $active['id'] !== (int) $id ) {
-				return new WP_Error( 'pau_round_open', __( 'Another round is already open.', 'pautio' ) );
+				return new WP_Error( 'pautio_round_open', __( 'Another round is already open.', 'pautio' ) );
 			}
-			$wpdb->update( PAU_Schema::table( 'rounds' ), array( 'status' => 'open', 'closed_at' => null ), array( 'id' => $id ) );
-			update_option( 'pau_active_round', (int) $id, true );
+			$wpdb->update( Pautio_Schema::table( 'rounds' ), array( 'status' => 'open', 'closed_at' => null ), array( 'id' => $id ) );
+			update_option( 'pautio_active_round', (int) $id, true );
 		} else {
-			$wpdb->update( PAU_Schema::table( 'rounds' ), array( 'status' => 'closed', 'closed_at' => self::now() ), array( 'id' => $id ) );
-			if ( (int) get_option( 'pau_active_round' ) === (int) $id ) {
-				update_option( 'pau_active_round', 0, true );
+			$wpdb->update( Pautio_Schema::table( 'rounds' ), array( 'status' => 'closed', 'closed_at' => self::now() ), array( 'id' => $id ) );
+			if ( (int) get_option( 'pautio_active_round' ) === (int) $id ) {
+				update_option( 'pautio_active_round', 0, true );
 			}
 		}
 		self::audit( $actor, 'round.' . ( 'open' === $status ? 'reopen' : 'close' ), 'round', $id, array( 'status' => $round['status'] ), array( 'status' => $status ) );
@@ -106,32 +113,32 @@ class PAU_Store {
 		global $wpdb;
 		$round = self::get_round( $id );
 		if ( ! $round ) {
-			return new WP_Error( 'pau_not_found', __( 'Round not found.', 'pautio' ) );
+			return new WP_Error( 'pautio_not_found', __( 'Round not found.', 'pautio' ) );
 		}
-		if ( 'open' === $round['status'] || (int) get_option( 'pau_active_round' ) === (int) $id ) {
-			return new WP_Error( 'pau_round_open', __( 'Close the round before deleting it.', 'pautio' ) );
+		if ( 'open' === $round['status'] || (int) get_option( 'pautio_active_round' ) === (int) $id ) {
+			return new WP_Error( 'pautio_round_open', __( 'Close the round before deleting it.', 'pautio' ) );
 		}
-		$t_threads  = PAU_Schema::table( 'threads' );
-		$t_comments = PAU_Schema::table( 'comments' );
-		$t_guests   = PAU_Schema::table( 'guests' );
-		$t_audit    = PAU_Schema::table( 'audit' );
+		$t_threads  = Pautio_Schema::table( 'threads' );
+		$t_comments = Pautio_Schema::table( 'comments' );
+		$t_guests   = Pautio_Schema::table( 'guests' );
+		$t_audit    = Pautio_Schema::table( 'audit' );
 
-		$thread_ids = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t_threads} WHERE round_id = %d", $id ) ) );
-		$guest_ids  = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$t_guests} WHERE round_id = %d", $id ) ) );
+		$thread_ids = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE round_id = %d", $t_threads, $id ) ) );
+		$guest_ids  = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE round_id = %d", $t_guests, $id ) ) );
 
 		foreach ( array_chunk( $thread_ids, 500 ) as $chunk ) {
-			$in = implode( ',', $chunk ); // Solo enteros.
-			$wpdb->query( "DELETE FROM {$t_comments} WHERE thread_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL
-			$wpdb->query( "DELETE FROM {$t_audit} WHERE object_type = 'thread' AND object_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL
+			$in = self::placeholders( $chunk, '%d' );
+			$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE thread_id IN ({$in})", $t_comments, ...$chunk ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $in only holds placeholders.
+			$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE object_type = 'thread' AND object_id IN ({$in})", $t_audit, ...$chunk ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $in only holds placeholders.
 		}
 		foreach ( array_chunk( $guest_ids, 500 ) as $chunk ) {
-			$in = implode( ',', $chunk );
-			$wpdb->query( "DELETE FROM {$t_audit} WHERE object_type = 'guest' AND object_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL
+			$in = self::placeholders( $chunk, '%d' );
+			$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE object_type = 'guest' AND object_id IN ({$in})", $t_audit, ...$chunk ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $in only holds placeholders.
 		}
 		$wpdb->delete( $t_threads, array( 'round_id' => (int) $id ) );
 		$wpdb->delete( $t_guests, array( 'round_id' => (int) $id ) );
 		$wpdb->delete( $t_audit, array( 'object_type' => 'round', 'object_id' => (int) $id ) );
-		$wpdb->delete( PAU_Schema::table( 'rounds' ), array( 'id' => (int) $id ) );
+		$wpdb->delete( Pautio_Schema::table( 'rounds' ), array( 'id' => (int) $id ) );
 
 		$out = array( 'threads' => count( $thread_ids ), 'guests' => count( $guest_ids ) );
 		self::audit( $actor, 'round.delete', 'round', $id, array( 'name' => $round['name'] ), array( 'comentarios' => $out['threads'], 'invitados' => $out['guests'] ) );
@@ -140,8 +147,8 @@ class PAU_Store {
 
 	public static function round_counts( $round_id ) {
 		global $wpdb;
-		$t    = PAU_Schema::table( 'threads' );
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT status, COUNT(*) n FROM {$t} WHERE round_id = %d GROUP BY status", $round_id ), ARRAY_A );
+		$t    = Pautio_Schema::table( 'threads' );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT status, COUNT(*) n FROM %i WHERE round_id = %d GROUP BY status", $t, $round_id ), ARRAY_A );
 		$out  = array_fill_keys( self::STATUSES, 0 );
 		foreach ( $rows as $r ) {
 			$out[ $r['status'] ] = (int) $r['n'];
@@ -179,7 +186,7 @@ class PAU_Store {
 		if ( ! empty( $parts['query'] ) ) {
 			wp_parse_str( $parts['query'], $query );
 			foreach ( array_keys( $query ) as $k ) {
-				if ( in_array( $k, array( 'pau', 'pau_focus', 'gclid', 'fbclid', 'msclkid' ), true ) || 0 === strpos( $k, 'utm_' ) || preg_match( '/token|nonce|password|clave|secret|email|^key$|^code$/i', $k ) ) {
+				if ( in_array( $k, array( 'pau', 'pau_focus', 'pautio_focus', 'gclid', 'fbclid', 'msclkid' ), true ) || 0 === strpos( $k, 'utm_' ) || preg_match( '/token|nonce|password|clave|secret|email|^key$|^code$/i', $k ) ) {
 					unset( $query[ $k ] );
 				}
 			}
@@ -203,26 +210,26 @@ class PAU_Store {
 
 	public static function create_thread( $data, $body, $actor ) {
 		global $wpdb;
-		$t      = PAU_Schema::table( 'threads' );
+		$t      = Pautio_Schema::table( 'threads' );
 		$round  = (int) $data['round_id'];
 		$key = null;
         if ( isset( $data['design_change']['draftId'] ) ) {
             $key = hash( 'sha256', wp_json_encode( array( 'draft', $round, $actor['id'], wp_get_session_token(), self::normalize_url( $data['url'] ), $data['breakpoint'], $data['anchor']['selector'], $data['design_change']['draftId'] ) ) );
-            $prior = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$t} WHERE design_key=%s", $key ) );
+            $prior = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE design_key=%s", $t, $key ) );
             if ( $prior ) {
                 $old = self::get_thread( $prior );
-                if ( 'open' !== $old['status'] || $old['anchor']['text'] !== $data['anchor']['text'] ) return new WP_Error( 'pau_conflict', 'Design conflict', array( 'status' => 409 ) );
-                $comments = PAU_Schema::table( 'comments' );
-                $result = $wpdb->query( $wpdb->prepare( "UPDATE {$t} t JOIN {$comments} c ON c.thread_id=t.id SET t.design_change=%s,t.viewport=%s,t.updated_at=%s,c.body=%s WHERE t.id=%d AND t.status='open' AND c.id=%d", wp_json_encode( $data['design_change'] ), substr( sanitize_text_field( $data['viewport'] ), 0, 20 ), self::now(), mb_substr( sanitize_textarea_field( $body ), 0, 2000 ), $prior, self::get_comments( $prior )[0]['id'] ) );
-                if ( false === $result ) return new WP_Error( 'pau_db', 'Save failed', array( 'status' => 500 ) );
+                if ( 'open' !== $old['status'] || $old['anchor']['text'] !== $data['anchor']['text'] ) return new WP_Error( 'pautio_conflict', 'Design conflict', array( 'status' => 409 ) );
+                $comments = Pautio_Schema::table( 'comments' );
+                $result = $wpdb->query( $wpdb->prepare( "UPDATE %i t JOIN %i c ON c.thread_id=t.id SET t.design_change=%s,t.viewport=%s,t.updated_at=%s,c.body=%s WHERE t.id=%d AND t.status='open' AND c.id=%d", $t, $comments, wp_json_encode( $data['design_change'] ), substr( sanitize_text_field( $data['viewport'] ), 0, 20 ), self::now(), mb_substr( sanitize_textarea_field( $body ), 0, 2000 ), $prior, self::get_comments( $prior )[0]['id'] ) );
+                if ( false === $result ) return new WP_Error( 'pautio_db', 'Save failed', array( 'status' => 500 ) );
                 return (int) $prior;
             }
         } elseif ( isset( $data['design_change'], $data['request_id'] ) && is_string( $data['request_id'] ) && wp_is_uuid( $data['request_id'] ) ) {
             $key = hash( 'sha256', wp_json_encode( array( $round, $actor['id'], $data['request_id'], $data['design_change'], $data['anchor'], $body ) ) );
-            $prior = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$t} WHERE design_key=%s", $key ) );
+            $prior = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM %i WHERE design_key=%s", $t, $key ) );
             if ( $prior ) return (int) $prior;
         }
-        $number = 1 + (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(number) FROM {$t} WHERE round_id = %d", $round ) );
+        $number = 1 + (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(number) FROM %i WHERE round_id = %d", $t, $round ) );
 		$now    = self::now();
 
 		$wpdb->insert(
@@ -253,7 +260,7 @@ class PAU_Store {
 		);
 		$id = (int) $wpdb->insert_id;
 		if ( ! $id ) {
-			return new WP_Error( 'pau_db', __( 'The comment could not be saved.', 'pautio' ) );
+			return new WP_Error( 'pautio_db', __( 'The comment could not be saved.', 'pautio' ) );
 		}
 		self::add_comment( $id, $body, $actor, false );
 		self::audit( $actor, 'thread.create', 'thread', $id, null, array( 'url' => self::normalize_url( $data['url'] ), 'number' => $number ) );
@@ -262,8 +269,8 @@ class PAU_Store {
 
 	public static function get_thread( $id ) {
 		global $wpdb;
-		$t = PAU_Schema::table( 'threads' );
-		return self::decode_thread( $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE id = %d", $id ), ARRAY_A ) );
+		$t = Pautio_Schema::table( 'threads' );
+		return self::decode_thread( $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE id = %d", $t, $id ), ARRAY_A ) );
 	}
 
 	/**
@@ -271,9 +278,9 @@ class PAU_Store {
 	 */
 	public static function list_threads( $args = array(), &$total = null ) {
 		global $wpdb;
-		$t     = PAU_Schema::table( 'threads' );
+		$t     = Pautio_Schema::table( 'threads' );
 		$where = array( '1=1' );
-		$vals  = array();
+		$vals  = array( $t );
 
 		if ( ! empty( $args['round_id'] ) ) {
 			$where[] = 'round_id = %d';
@@ -286,13 +293,13 @@ class PAU_Store {
 		if ( 'all' !== $status ) {
 			$status  = array_values( array_intersect( (array) $status, self::STATUSES ) );
 			$status  = $status ? $status : array( 'open' );
-			$where[] = 'status IN (' . implode( ',', array_fill( 0, count( $status ), '%s' ) ) . ')';
+			$where[] = 'status IN (' . self::placeholders( $status, '%s' ) . ')';
 			$vals    = array_merge( $vals, $status );
 		}
 		foreach ( array( 'category', 'breakpoint', 'priority' ) as $f ) {
 			if ( isset( $args[ $f ] ) && '' !== $args[ $f ] && null !== $args[ $f ] ) {
-				$where[] = "{$f} = %s";
-				$vals[]  = (string) $args[ $f ];
+				$where[] = '%i = %s';
+				array_push( $vals, $f, (string) $args[ $f ] );
 			}
 		}
 		if ( ! empty( $args['url'] ) ) {
@@ -300,29 +307,28 @@ class PAU_Store {
 			$vals[]  = self::normalize_url( $args['url'] );
 		}
 		if ( ! empty( $args['search'] ) ) {
-			$c       = PAU_Schema::table( 'comments' );
-			$where[] = "id IN (SELECT thread_id FROM {$c} WHERE body LIKE %s)";
-			$vals[]  = '%' . $wpdb->esc_like( $args['search'] ) . '%';
+			$c       = Pautio_Schema::table( 'comments' );
+			$where[] = 'id IN (SELECT thread_id FROM %i WHERE body LIKE %s)';
+			array_push( $vals, $c, '%' . $wpdb->esc_like( $args['search'] ) . '%' );
 		}
 		$limit  = max( 1, min( 500, (int) ( $args['limit'] ?? 100 ) ) );
 		$offset = max( 0, (int) ( $args['offset'] ?? 0 ) );
 		$sql_w  = implode( ' AND ', $where );
 
-		$count_sql = "SELECT COUNT(*) FROM {$t} WHERE {$sql_w}";
-		$total     = (int) ( $vals ? $wpdb->get_var( $wpdb->prepare( $count_sql, $vals ) ) : $wpdb->get_var( $count_sql ) );
-
-		$sql  = "SELECT * FROM {$t} WHERE {$sql_w} ORDER BY FIELD(priority,'urgente','alta','normal','baja'), id DESC LIMIT {$limit} OFFSET {$offset}";
-		$rows = $vals ? $wpdb->get_results( $wpdb->prepare( $sql, $vals ), ARRAY_A ) : $wpdb->get_results( $sql, ARRAY_A );
+		// $sql_w only holds fixed SQL and placeholders; every value travels in $vals.
+		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$sql_w}", $vals ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- See above.
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE {$sql_w} ORDER BY FIELD(priority,'urgente','alta','normal','baja'), id DESC LIMIT %d OFFSET %d", array_merge( $vals, array( $limit, $offset ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- See above.
 		return array_map( array( __CLASS__, 'decode_thread' ), $rows );
 	}
 
 	/** Hilos sobre elementos de cabecera o pie (plantillas globales de Elementor) de una ronda. */
 	public static function global_threads( $round_id ) {
 		global $wpdb;
-		$t    = PAU_Schema::table( 'threads' );
+		$t    = Pautio_Schema::table( 'threads' );
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$t} WHERE round_id = %d AND status IN ('open','in_progress','resolved') AND (wp_context LIKE %s OR wp_context LIKE %s) LIMIT 200",
+				"SELECT * FROM %i WHERE round_id = %d AND status IN ('open','in_progress','resolved') AND (wp_context LIKE %s OR wp_context LIKE %s) LIMIT 200",
+				$t,
 				$round_id,
 				'%"doc_type":"header"%',
 				'%"doc_type":"footer"%'
@@ -334,9 +340,9 @@ class PAU_Store {
 
 	public static function other_pages_count( $round_id, $url ) {
 		global $wpdb;
-		$t = PAU_Schema::table( 'threads' );
+		$t = Pautio_Schema::table( 'threads' );
 		return (int) $wpdb->get_var(
-			$wpdb->prepare( "SELECT COUNT(*) FROM {$t} WHERE round_id = %d AND url <> %s AND status IN ('open','in_progress')", $round_id, self::normalize_url( $url ) )
+			$wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE round_id = %d AND url <> %s AND status IN ('open','in_progress')", $t, $round_id, self::normalize_url( $url ) )
 		);
 	}
 
@@ -344,11 +350,11 @@ class PAU_Store {
 		global $wpdb;
 		$thread = self::get_thread( $id );
 		if ( ! $thread ) {
-			return new WP_Error( 'pau_not_found', __( 'Thread not found.', 'pautio' ), array( 'status' => 404 ) );
+			return new WP_Error( 'pautio_not_found', __( 'Thread not found.', 'pautio' ), array( 'status' => 404 ) );
 		}
 		if ( 'merged' === $thread['status'] ) {
 			/* translators: %d: thread number it was merged into */
-			return new WP_Error( 'pau_merged', sprintf( __( 'This thread was merged into #%d; update that one instead.', 'pautio' ), $thread['merged_into'] ), array( 'status' => 409 ) );
+			return new WP_Error( 'pautio_merged', sprintf( __( 'This thread was merged into #%d; update that one instead.', 'pautio' ), $thread['merged_into'] ), array( 'status' => 409 ) );
 		}
 		$clean = array();
 		if ( isset( $fields['status'] ) && in_array( $fields['status'], array( 'open', 'in_progress', 'resolved' ), true ) ) {
@@ -362,12 +368,12 @@ class PAU_Store {
 		}
 		if ( isset( $fields['assignee'] ) ) {
 			$uid = (int) $fields['assignee'];
-			if ( 0 === $uid || ( get_userdata( $uid ) && user_can( $uid, 'pau_read' ) ) ) {
+			if ( 0 === $uid || ( get_userdata( $uid ) && user_can( $uid, 'pautio_read' ) ) ) {
 				$clean['assignee'] = $uid;
 			}
 		}
 		if ( ! $clean ) {
-			return new WP_Error( 'pau_nothing', __( 'There are no valid changes.', 'pautio' ) );
+			return new WP_Error( 'pautio_nothing', __( 'There are no valid changes.', 'pautio' ) );
 		}
 		$changed = array();
 		foreach ( $clean as $k => $v ) {
@@ -379,7 +385,7 @@ class PAU_Store {
 			return true;
 		}
 		$before = array_intersect_key( $thread, $changed );
-		$wpdb->update( PAU_Schema::table( 'threads' ), $changed + array( 'updated_at' => self::now() ), array( 'id' => $id ) );
+		$wpdb->update( Pautio_Schema::table( 'threads' ), $changed + array( 'updated_at' => self::now() ), array( 'id' => $id ) );
 		self::audit( $actor, 'thread.update', 'thread', $id, $before, $changed );
 		return true;
 	}
@@ -389,16 +395,16 @@ class PAU_Store {
 		$src = self::get_thread( $source_id );
 		$dst = self::get_thread( $target_id );
 		if ( ! $src || ! $dst ) {
-			return new WP_Error( 'pau_not_found', __( 'Thread not found.', 'pautio' ), array( 'status' => 404 ) );
+			return new WP_Error( 'pautio_not_found', __( 'Thread not found.', 'pautio' ), array( 'status' => 404 ) );
 		}
 		if ( $src['id'] === $dst['id'] || $src['round_id'] !== $dst['round_id'] ) {
-			return new WP_Error( 'pau_invalid', __( 'Only different threads from the same round can be merged.', 'pautio' ) );
+			return new WP_Error( 'pautio_invalid', __( 'Only different threads from the same round can be merged.', 'pautio' ) );
 		}
 		if ( 'merged' === $dst['status'] ) {
-			return new WP_Error( 'pau_invalid', __( 'The target thread is already merged into another one.', 'pautio' ) );
+			return new WP_Error( 'pautio_invalid', __( 'The target thread is already merged into another one.', 'pautio' ) );
 		}
 		$wpdb->update(
-			PAU_Schema::table( 'threads' ),
+			Pautio_Schema::table( 'threads' ),
 			array( 'status' => 'merged', 'merged_into' => $dst['id'], 'updated_at' => self::now() ),
 			array( 'id' => $src['id'] )
 		);
@@ -414,11 +420,11 @@ class PAU_Store {
 		global $wpdb;
 		$body = trim( sanitize_textarea_field( (string) $body ) );
 		if ( '' === $body ) {
-			return new WP_Error( 'pau_empty', __( 'The comment is empty.', 'pautio' ) );
+			return new WP_Error( 'pautio_empty', __( 'The comment is empty.', 'pautio' ) );
 		}
 		$body = mb_substr( $body, 0, 2000 );
 		$wpdb->insert(
-			PAU_Schema::table( 'comments' ),
+			Pautio_Schema::table( 'comments' ),
 			array(
 				'thread_id'   => (int) $thread_id,
 				'author_type' => $actor['type'],
@@ -429,7 +435,7 @@ class PAU_Store {
 			)
 		);
 		$id = (int) $wpdb->insert_id;
-		$wpdb->update( PAU_Schema::table( 'threads' ), array( 'updated_at' => self::now() ), array( 'id' => $thread_id ) );
+		$wpdb->update( Pautio_Schema::table( 'threads' ), array( 'updated_at' => self::now() ), array( 'id' => $thread_id ) );
 		if ( $audit ) {
 			self::audit( $actor, 'comment.create', 'thread', $thread_id, null, array( 'texto' => mb_substr( $body, 0, 80 ) ) );
 		}
@@ -438,19 +444,20 @@ class PAU_Store {
 
 	public static function get_comments( $thread_id ) {
 		global $wpdb;
-		$t = PAU_Schema::table( 'comments' );
-		return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE thread_id = %d ORDER BY id ASC", $thread_id ), ARRAY_A );
+		$t = Pautio_Schema::table( 'comments' );
+		return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE thread_id = %d ORDER BY id ASC", $t, $thread_id ), ARRAY_A );
 	}
 
 	public static function comments_for( array $thread_ids ) {
 		global $wpdb;
 		$out = array();
-		$ids = array_filter( array_map( 'intval', $thread_ids ) );
+		$ids = array_values( array_filter( array_map( 'intval', $thread_ids ) ) );
 		if ( ! $ids ) {
 			return $out;
 		}
-		$t    = PAU_Schema::table( 'comments' );
-		$rows = $wpdb->get_results( "SELECT * FROM {$t} WHERE thread_id IN (" . implode( ',', $ids ) . ') ORDER BY id ASC', ARRAY_A );
+		$t    = Pautio_Schema::table( 'comments' );
+		$in   = self::placeholders( $ids, '%d' );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE thread_id IN ({$in}) ORDER BY id ASC", $t, ...$ids ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $in only holds placeholders.
 		foreach ( $rows as $r ) {
 			$out[ (int) $r['thread_id'] ][] = $r;
 		}
@@ -464,7 +471,7 @@ class PAU_Store {
 		$token = bin2hex( random_bytes( 24 ) );
 		$days  = max( 1, min( 90, (int) $days ) );
 		$wpdb->insert(
-			PAU_Schema::table( 'guests' ),
+			Pautio_Schema::table( 'guests' ),
 			array(
 				'round_id'   => (int) $round_id,
 				'name'       => mb_substr( sanitize_text_field( $name ), 0, 190 ),
@@ -485,8 +492,8 @@ class PAU_Store {
 		if ( ! is_string( $token ) || ! preg_match( '/^[a-f0-9]{48}$/', $token ) ) {
 			return null;
 		}
-		$t     = PAU_Schema::table( 'guests' );
-		$guest = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE token_hash = %s", hash( 'sha256', $token ) ), ARRAY_A );
+		$t     = Pautio_Schema::table( 'guests' );
+		$guest = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE token_hash = %s", $t, hash( 'sha256', $token ) ), ARRAY_A );
 		if ( ! $guest || (int) $guest['revoked'] || strtotime( $guest['expires_at'] . ' UTC' ) < time() ) {
 			return null;
 		}
@@ -495,19 +502,19 @@ class PAU_Store {
 
 	public static function get_guest( $id ) {
 		global $wpdb;
-		$t = PAU_Schema::table( 'guests' );
-		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE id = %d", $id ), ARRAY_A );
+		$t = Pautio_Schema::table( 'guests' );
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE id = %d", $t, $id ), ARRAY_A );
 	}
 
 	public static function touch_guest( $id ) {
 		global $wpdb;
-		$wpdb->update( PAU_Schema::table( 'guests' ), array( 'last_seen_at' => self::now() ), array( 'id' => (int) $id ) );
+		$wpdb->update( Pautio_Schema::table( 'guests' ), array( 'last_seen_at' => self::now() ), array( 'id' => (int) $id ) );
 	}
 
 	public static function list_guests( $round_id ) {
 		global $wpdb;
-		$t = PAU_Schema::table( 'guests' );
-		return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE round_id = %d ORDER BY revoked ASC, id DESC", $round_id ), ARRAY_A );
+		$t = Pautio_Schema::table( 'guests' );
+		return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE round_id = %d ORDER BY revoked ASC, id DESC", $t, $round_id ), ARRAY_A );
 	}
 
 	/** Genera un token nuevo (el anterior deja de valer). Devuelve el token en claro o null. */
@@ -518,14 +525,14 @@ class PAU_Store {
 			return null;
 		}
 		$token = bin2hex( random_bytes( 24 ) );
-		$wpdb->update( PAU_Schema::table( 'guests' ), array( 'token_hash' => hash( 'sha256', $token ) ), array( 'id' => (int) $id ) );
+		$wpdb->update( Pautio_Schema::table( 'guests' ), array( 'token_hash' => hash( 'sha256', $token ) ), array( 'id' => (int) $id ) );
 		self::audit( $actor, 'guest.regenerate', 'guest', $id );
 		return $token;
 	}
 
 	public static function revoke_guest( $id, $actor ) {
 		global $wpdb;
-		$wpdb->update( PAU_Schema::table( 'guests' ), array( 'revoked' => 1 ), array( 'id' => (int) $id ) );
+		$wpdb->update( Pautio_Schema::table( 'guests' ), array( 'revoked' => 1 ), array( 'id' => (int) $id ) );
 		self::audit( $actor, 'guest.revoke', 'guest', $id );
 	}
 
@@ -534,7 +541,7 @@ class PAU_Store {
 	public static function audit( $actor, $action, $object_type, $object_id, $before = null, $after = null ) {
 		global $wpdb;
 		$wpdb->insert(
-			PAU_Schema::table( 'audit' ),
+			Pautio_Schema::table( 'audit' ),
 			array(
 				'actor_type'  => $actor['type'] ?? 'system',
 				'actor_id'    => (int) ( $actor['id'] ?? 0 ),
@@ -547,12 +554,12 @@ class PAU_Store {
 				'created_at'  => self::now(),
 			)
 		);
-		do_action( 'pau_event', $actor, $action, $object_type, $object_id, $after );
+		do_action( 'pautio_event', $actor, $action, $object_type, $object_id, $after );
 	}
 
 	public static function list_audit( $limit = 200 ) {
 		global $wpdb;
-		$t = PAU_Schema::table( 'audit' );
-		return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} ORDER BY id DESC LIMIT %d", $limit ), ARRAY_A );
+		$t = Pautio_Schema::table( 'audit' );
+		return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i ORDER BY id DESC LIMIT %d", $t, $limit ), ARRAY_A );
 	}
 }

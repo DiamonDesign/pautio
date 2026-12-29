@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Pautio 0.4.2\n"
+"Project-Id-Version: Pautio 1.0.0\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -381,15 +381,15 @@ msgid "Header/footer"
 msgstr ""
 
 msgid ""
-"Hi %s:\n"
+"Hi %1$s:\n"
 "\n"
 "You can now review the site and leave your comments directly on it.\n"
 "\n"
-"1. Open this link: %s\n"
+"1. Open this link: %2$s\n"
 "2. Click “Comment” in the bottom bar.\n"
 "3. Click on what you want to change and write your comment.\n"
 "\n"
-"The link is personal and expires in %d days.\n"
+"The link is personal and expires in %3$d days.\n"
 msgstr ""
 
 msgid "Hide \"Powered by Pautio\""
@@ -1171,4 +1171,21 @@ msgid "Privacy: comments are stored on this site. Pautio only contacts an extern
 msgstr ""
 
 msgid "This webhook is paused: it was not active before the update. Check the URL and save to start sending notifications."
+msgstr ""
+
+msgid "Data"
+msgstr ""
+
+msgid "If you delete the plugin, your rounds, comments and settings stay in the database so you can reinstall it later. Tick the box if you want them deleted too. That cannot be undone: download the JSON of each round first."
+msgstr ""
+
+msgid "Delete all Pautio data when the plugin is deleted"
+msgstr ""
+
+#. Plugin Name of the plugin
+msgid "Pautio – Visual Website Feedback"
+msgstr ""
+
+#. Description of the plugin
+msgid "Let clients pin comments to your website, review design changes and resolve feedback in WordPress. Free and open source."
 msgstr ""

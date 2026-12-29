@@ -4,13 +4,13 @@ if ( !defined('WP_CLI') || !WP_CLI || !defined('WP_HTTP_BLOCK_EXTERNAL') || !WP_
 function check_inspect($v,$msg){ if(!$v)WP_CLI::error($msg); WP_CLI::log('OK '.$msg); }
 wp_set_current_user(1);
 global $wpdb;
-$table=PAU_Schema::table('threads');
+$table=Pautio_Schema::table('threads');
 $id=(int)$wpdb->get_var("SELECT id FROM {$table} WHERE design_change IS NOT NULL AND post_id>0 ORDER BY id DESC LIMIT 1");
-$thread=PAU_Store::get_thread($id);
+$thread=Pautio_Store::get_thread($id);
 $proposal=$thread['design_change'];
-check_inspect(PAU_Design::valid($proposal),'Gutenberg proposal');
+check_inspect(Pautio_Design::valid($proposal),'Gutenberg proposal');
 check_inspect($thread['wp_context']['block']==='core/heading','Block context');
-$r=PAU_Tools::get_thread(['thread_id'=>$id]);
+$r=Pautio_Tools::get_thread(['thread_id'=>$id]);
 check_inspect($r['captured_in_browser']['untrusted_content']['design_change']===$proposal,'MCP payload');
 function send_proposal($d,$t){
  $req=new WP_REST_Request('POST','/pautio/v1/threads');
@@ -26,10 +26,10 @@ foreach(['url(a)','-2px','5000px'] as $value){
 }
 $reviewer=get_user_by('login','inspect-qa');
 if(!$reviewer){
- $uid=wp_insert_user(['user_login'=>'inspect-qa','user_pass'=>wp_generate_password(40),'role'=>'pau_reviewer']);
+ $uid=wp_insert_user(['user_login'=>'inspect-qa','user_pass'=>wp_generate_password(40),'role'=>'pautio_reviewer']);
 }else $uid=$reviewer->ID;
 wp_set_current_user($uid);
 check_inspect(403===send_proposal($proposal,$thread),'Reviewer cannot forge proposal');
 wp_set_current_user(1);
-add_filter('pau_inspect_enabled','__return_false');
+add_filter('pautio_inspect_enabled','__return_false');
 check_inspect(403===send_proposal($proposal,$thread),'Disable Inspect');

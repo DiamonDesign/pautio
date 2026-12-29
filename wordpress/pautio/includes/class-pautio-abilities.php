@@ -4,9 +4,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Registra las mismas herramientas en la Abilities API (WP 6.9+), para que cualquier
  * MCP Adapter instalado en la web (oficial o de terceros) también las descubra.
- * El servidor MCP propio (PAU_MCP) no depende de esto.
+ * El servidor MCP propio (Pautio_MCP) no depende de esto.
  */
-class PAU_Abilities {
+class Pautio_Abilities {
 
 	public static function init() {
 		if ( ! function_exists( 'wp_register_ability' ) ) {
@@ -29,7 +29,7 @@ class PAU_Abilities {
 	}
 
 	public static function register() {
-		foreach ( PAU_Tools::definitions() as $name => $d ) {
+		foreach ( Pautio_Tools::definitions() as $name => $d ) {
 			$schema = $d['schema'];
 			if ( empty( $schema['required'] ) ) {
 				$schema['default'] = array();
@@ -42,7 +42,7 @@ class PAU_Abilities {
 					'category'            => 'pautio',
 					'input_schema'        => $schema,
 					'execute_callback'    => static function ( $input = null ) use ( $name ) {
-						return PAU_Tools::call( $name, is_array( $input ) ? $input : array() );
+						return Pautio_Tools::call( $name, is_array( $input ) ? $input : array() );
 					},
 					'permission_callback' => static function () use ( $d ) {
 						return current_user_can( $d['cap'] );

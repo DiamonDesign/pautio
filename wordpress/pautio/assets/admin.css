@@ -184,7 +184,7 @@
 /* ------------------------------------------------------------------ filtros */
 .pau-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .pau-app .pau-select,
-.pau-app input[type="text"], .pau-app input[type="email"], .pau-app input[type="date"], .pau-app input[type="search"], .pau-app textarea {
+.pau-app input[type="text"], .pau-app input[type="email"], .pau-app input[type="url"], .pau-app input[type="date"], .pau-app input[type="search"], .pau-app textarea {
 	height: 44px; min-height: 44px;
 	border: 1.5px solid var(--line); border-radius: 12px;
 	background: #fff; color: var(--ink);

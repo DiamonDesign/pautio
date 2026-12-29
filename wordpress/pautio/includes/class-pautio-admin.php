@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Dashboard en wp-admin: bandeja, detalle de hilo, rondas e invitados, conexión IA (MCP) y actividad.
  */
-class PAU_Admin {
+class Pautio_Admin {
 
 	const SLUG = 'pautio';
 
@@ -27,30 +27,31 @@ class PAU_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		foreach ( array( 'create_round', 'round_status', 'invite', 'regen_guest', 'revoke_guest', 'update_thread', 'reply', 'create_agent', 'revoke_agent', 'export', 'delete_round' ) as $a ) {
-			add_action( 'admin_post_pau_' . $a, array( __CLASS__, 'action_' . $a ) );
+		foreach ( array( 'create_round', 'round_status', 'invite', 'regen_guest', 'revoke_guest', 'update_thread', 'reply', 'create_agent', 'revoke_agent', 'export', 'delete_round', 'data_save' ) as $a ) {
+			add_action( 'admin_post_pautio_' . $a, array( __CLASS__, 'action_' . $a ) );
 		}
 		add_filter( 'admin_body_class', array( __CLASS__, 'body_class' ) );
 	}
 
 	public static function menu() {
-		$active = PAU_Store::active_round();
+		$active = Pautio_Store::active_round();
 		$badge  = '';
 		if ( $active ) {
-			$n = PAU_Store::round_counts( $active['id'] )['active'];
+			$n = Pautio_Store::round_counts( $active['id'] )['active'];
 			if ( $n ) {
 				$badge = ' <span class="awaiting-mod">' . (int) $n . '</span>';
 			}
 		}
-		add_menu_page( 'Pautio', 'Pautio' . $badge, 'pau_read', self::SLUG, array( __CLASS__, 'page_inbox' ), 'dashicons-format-chat', 26 );
-		add_submenu_page( self::SLUG, __( 'Inbox', 'pautio' ), __( 'Inbox', 'pautio' ), 'pau_read', self::SLUG, array( __CLASS__, 'page_inbox' ) );
+		add_menu_page( 'Pautio', 'Pautio' . $badge, 'pautio_read', self::SLUG, array( __CLASS__, 'page_inbox' ), 'dashicons-format-chat', 26 );
+		add_submenu_page( self::SLUG, __( 'Inbox', 'pautio' ), __( 'Inbox', 'pautio' ), 'pautio_read', self::SLUG, array( __CLASS__, 'page_inbox' ) );
 		add_submenu_page( self::SLUG, __( 'Rounds', 'pautio' ), __( 'Rounds & guests', 'pautio' ), 'manage_options', self::SLUG . '-rounds', array( __CLASS__, 'page_rounds' ) );
 		add_submenu_page( self::SLUG, __( 'AI connection', 'pautio' ), __( 'AI connection (MCP)', 'pautio' ), 'manage_options', self::SLUG . '-ai', array( __CLASS__, 'page_ai' ) );
-		add_submenu_page( self::SLUG, __( 'Activity', 'pautio' ), __( 'Activity', 'pautio' ), 'pau_read', self::SLUG . '-activity', array( __CLASS__, 'page_activity' ) );
+		add_submenu_page( self::SLUG, __( 'Activity', 'pautio' ), __( 'Activity', 'pautio' ), 'pautio_read', self::SLUG . '-activity', array( __CLASS__, 'page_activity' ) );
 		add_submenu_page( self::SLUG, __( 'Settings', 'pautio' ), __( 'Settings', 'pautio' ), 'manage_options', self::SLUG . '-settings', array( __CLASS__, 'page_settings' ) );
 	}
 
 	private static function is_ours() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only reads which admin screen is open.
 		$page = isset( $_GET['page'] ) ? sanitize_key( $_GET['page'] ) : '';
 		return 0 === strpos( $page, self::SLUG );
 	}
@@ -63,8 +64,8 @@ class PAU_Admin {
 		if ( ! self::is_ours() ) {
 			return;
 		}
-		wp_enqueue_style( 'pautio-admin', PAU_URL . 'assets/admin.css', array(), PAU_VERSION . '.' . filemtime( PAU_DIR . 'assets/admin.css' ) );
-		$f = PAU_URL . 'assets/fonts/';
+		wp_enqueue_style( 'pautio-admin', PAUTIO_URL . 'assets/admin.css', array(), PAUTIO_VERSION . '.' . filemtime( PAUTIO_DIR . 'assets/admin.css' ) );
+		$f = PAUTIO_URL . 'assets/fonts/';
 		wp_add_inline_style(
 			'pautio-admin',
 			"@font-face{font-family:'Pau Unbounded';font-weight:500;font-display:swap;src:url({$f}unbounded-latin-500-normal.woff2) format('woff2')}"
@@ -74,11 +75,11 @@ class PAU_Admin {
 			. "@font-face{font-family:'Pau Ubuntu';font-weight:700;font-display:swap;src:url({$f}ubuntu-latin-700-normal.woff2) format('woff2')}"
 		);
 		$deps = array();
-		if ( PAU_I18n::js_url() ) {
-			wp_enqueue_script( 'pautio-i18n', PAU_I18n::js_url(), array(), PAU_VERSION, true );
+		if ( Pautio_I18n::js_url() ) {
+			wp_enqueue_script( 'pautio-i18n', Pautio_I18n::js_url(), array(), PAUTIO_VERSION, true );
 			$deps[] = 'pautio-i18n';
 		}
-		wp_enqueue_script( 'pautio-admin', PAU_URL . 'assets/admin.js', $deps, PAU_VERSION . '.' . filemtime( PAU_DIR . 'assets/admin.js' ), true );
+		wp_enqueue_script( 'pautio-admin', PAUTIO_URL . 'assets/admin.js', $deps, PAUTIO_VERSION . '.' . filemtime( PAUTIO_DIR . 'assets/admin.js' ), true );
 	}
 
 	/* ================================================================ helpers */
@@ -113,7 +114,7 @@ class PAU_Admin {
 	}
 
 	public static function flash( $type, $msg, $extra = array() ) {
-		$key   = 'pau_flash_' . get_current_user_id();
+		$key   = 'pautio_flash_' . get_current_user_id();
 		$items = get_transient( $key );
 		$items = is_array( $items ) ? $items : array();
 		$items[] = array( 'type' => $type, 'msg' => $msg, 'extra' => $extra );
@@ -121,7 +122,7 @@ class PAU_Admin {
 	}
 
 	private static function render_flash() {
-		$key   = 'pau_flash_' . get_current_user_id();
+		$key   = 'pautio_flash_' . get_current_user_id();
 		$items = get_transient( $key );
 		if ( ! $items ) {
 			return;
@@ -129,11 +130,11 @@ class PAU_Admin {
 		delete_transient( $key );
 		foreach ( $items as $f ) {
 			echo '<div class="pau-flash pau-flash--' . esc_attr( $f['type'] ) . '" role="status"><p>' . esc_html( $f['msg'] ) . '</p>';
-			if ( ! empty( $f['extra']['undo'] ) && is_array( $f['extra']['undo'] ) && current_user_can( 'pau_manage' ) ) {
+			if ( ! empty( $f['extra']['undo'] ) && is_array( $f['extra']['undo'] ) && current_user_can( 'pautio_manage' ) ) {
 				[ $undo_id, $undo_status ] = $f['extra']['undo'];
 				$undo_status = in_array( $undo_status, array( 'open', 'in_progress' ), true ) ? $undo_status : 'open';
 				self::form_open( 'update_thread', 'pau-undo' );
-				echo '<input type="hidden" name="thread" value="' . (int) $undo_id . '"><button class="pau-btn pau-btn--ghost pau-btn--sm" type="submit" name="status" value="' . esc_attr( $undo_status ) . '">' . self::icon( 'undo' ) . ' ' . esc_html__( 'Undo', 'pautio' ) . '</button></form>'; // phpcs:ignore
+				echo '<input type="hidden" name="thread" value="' . (int) $undo_id . '"><button class="pau-btn pau-btn--ghost pau-btn--sm" type="submit" name="status" value="' . esc_attr( $undo_status ) . '">' . self::icon( 'undo' ) . ' ' . esc_html__( 'Undo', 'pautio' ) . '</button></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 			}
 			if ( ! empty( $f['extra']['copy'] ) ) {
 				foreach ( (array) $f['extra']['copy'] as $label => $value ) {
@@ -186,24 +187,24 @@ class PAU_Admin {
 
 	private static function shell_open( $current ) {
 		$tabs = array(
-			''         => array( __( 'Inbox', 'pautio' ), 'pau_read' ),
+			''         => array( __( 'Inbox', 'pautio' ), 'pautio_read' ),
 			'rounds'   => array( __( 'Rounds', 'pautio' ), 'manage_options' ),
 			'ai'       => array( __( 'AI connection', 'pautio' ), 'manage_options' ),
-			'activity' => array( __( 'Activity', 'pautio' ), 'pau_read' ),
+			'activity' => array( __( 'Activity', 'pautio' ), 'pautio_read' ),
 			'settings' => array( __( 'Settings', 'pautio' ), 'manage_options' ),
 		);
 		echo '<div class="wrap pau-wrap"><h1 class="screen-reader-text">Pautio</h1><div class="pau-app">';
-		echo '<header class="pau-top"><a class="pau-brand" href="' . esc_url( self::url() ) . '"><span class="pau-logo">' . self::icon( 'logo' ) . '</span><span>Pautio</span></a><nav class="pau-nav">'; // phpcs:ignore
-		$active  = PAU_Store::active_round();
-		$pending = $active ? PAU_Store::round_counts( $active['id'] )['active'] : 0;
+		echo '<header class="pau-top"><a class="pau-brand" href="' . esc_url( self::url() ) . '"><span class="pau-logo">' . self::icon( 'logo' ) . '</span><span>Pautio</span></a><nav class="pau-nav">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
+		$active  = Pautio_Store::active_round();
+		$pending = $active ? Pautio_Store::round_counts( $active['id'] )['active'] : 0;
 		foreach ( $tabs as $slug => $t ) {
 			if ( ! current_user_can( $t[1] ) ) {
 				continue;
 			}
 			$badge = ( '' === $slug && $pending ) ? ' <b class="pau-count">' . (int) $pending . '</b>' : '';
-			echo '<a class="pau-chip' . ( $slug === $current ? ' is-on' : '' ) . '" href="' . esc_url( self::url( $slug ) ) . '"' . ( $slug === $current ? ' aria-current="page"' : '' ) . '>' . esc_html( $t[0] ) . $badge . '</a>'; // phpcs:ignore
+			echo '<a class="pau-chip' . ( $slug === $current ? ' is-on' : '' ) . '" href="' . esc_url( self::url( $slug ) ) . '"' . ( $slug === $current ? ' aria-current="page"' : '' ) . '>' . esc_html( $t[0] ) . $badge . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		}
-		echo '</nav><a class="pau-btn pau-btn--yellow" href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener">' . self::icon( 'eye' ) . ' ' . esc_html__( 'View site', 'pautio' ) . '</a></header>'; // phpcs:ignore
+		echo '</nav><a class="pau-btn pau-btn--yellow" href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener">' . self::icon( 'eye' ) . ' ' . esc_html__( 'View site', 'pautio' ) . '</a></header>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		self::render_flash();
 	}
 
@@ -213,8 +214,8 @@ class PAU_Admin {
 
 	public static function form_open( $action, $extra_class = '' ) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="' . esc_attr( $extra_class ) . '">';
-		echo '<input type="hidden" name="action" value="pau_' . esc_attr( $action ) . '">';
-		wp_nonce_field( 'pau_' . $action );
+		echo '<input type="hidden" name="action" value="pautio_' . esc_attr( $action ) . '">';
+		wp_nonce_field( 'pautio_' . $action );
 	}
 
 	private static function select( $name, $group, $current, $keys = null, $autosave = false ) {
@@ -229,7 +230,7 @@ class PAU_Admin {
 	}
 
 	private static function agent_user() {
-		$id = (int) get_option( 'pau_agent_user', 0 );
+		$id = (int) get_option( 'pautio_agent_user', 0 );
 		$u  = $id ? get_userdata( $id ) : false;
 		return $u ? $u : null;
 	}
@@ -281,7 +282,7 @@ class PAU_Admin {
 
 	/** Hilos por atender de la ronda, en el orden de la bandeja: para «anterior / siguiente». */
 	private static function queue( $round_id ) {
-		return array_map( 'intval', wp_list_pluck( PAU_Store::list_threads( array( 'round_id' => $round_id, 'status' => 'active', 'limit' => 500 ) ), 'id' ) );
+		return array_map( 'intval', wp_list_pluck( Pautio_Store::list_threads( array( 'round_id' => $round_id, 'status' => 'active', 'limit' => 500 ) ), 'id' ) );
 	}
 
 	private static function round_meta( $round, $counts = null ) {
@@ -297,22 +298,23 @@ class PAU_Admin {
 			$bits[] = sprintf( __( 'due %s', 'pautio' ), wp_date( 'j M', strtotime( $round['due_at'] ) ) );
 		}
 		if ( 'open' === $round['status'] ) {
-			$n      = count( array_filter( PAU_Store::list_guests( $round['id'] ), static fn( $g ) => ! $g['revoked'] && strtotime( $g['expires_at'] . ' UTC' ) > time() ) );
+			$n      = count( array_filter( Pautio_Store::list_guests( $round['id'] ), static fn( $g ) => ! $g['revoked'] && strtotime( $g['expires_at'] . ' UTC' ) > time() ) );
 			/* translators: %d: number of guests */
 			$bits[] = $n ? sprintf( _n( '%d guest', '%d guests', $n, 'pautio' ), $n ) : __( 'no guests', 'pautio' );
 		}
 		return implode( ' · ', $bits );
 	}
 
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only filters of a list that can be linked and bookmarked.
 	public static function page_inbox() {
 		if ( ! empty( $_GET['thread'] ) ) {
 			self::page_thread( (int) $_GET['thread'] );
 			return;
 		}
-		$active = PAU_Store::active_round();
-		$rounds = PAU_Store::list_rounds();
+		$active = Pautio_Store::active_round();
+		$rounds = Pautio_Store::list_rounds();
 		$rid    = ! empty( $_GET['round'] ) ? (int) $_GET['round'] : 0;
-		$round  = $rid ? PAU_Store::get_round( $rid ) : null;
+		$round  = $rid ? Pautio_Store::get_round( $rid ) : null;
 		if ( ! $round ) {
 			// Sin ronda indicada (o una que ya no existe): la activa o, si no hay, la más reciente.
 			$round = $active ? $active : ( $rounds ? $rounds[0] : null );
@@ -335,9 +337,10 @@ class PAU_Admin {
 			'category'   => isset( $_GET['cat'] ) ? sanitize_key( $_GET['cat'] ) : '',
 			'search'     => isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '',
 		);
-		$counts  = PAU_Store::round_counts( $round['id'] );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		$counts  = Pautio_Store::round_counts( $round['id'] );
 		$total   = 0;
-		$threads = PAU_Store::list_threads(
+		$threads = Pautio_Store::list_threads(
 			array(
 				'round_id'   => $round['id'],
 				'status'     => 'all' === $status ? array( 'open', 'in_progress', 'resolved' ) : $status,
@@ -348,7 +351,7 @@ class PAU_Admin {
 			),
 			$total
 		);
-		$comments = PAU_Store::comments_for( wp_list_pluck( $threads, 'id' ) );
+		$comments = Pautio_Store::comments_for( wp_list_pluck( $threads, 'id' ) );
 		$base     = array_filter( array( 'round' => $rid, 'status' => $status, 'bp' => $f['breakpoint'], 'cat' => $f['category'], 's' => $f['search'] ) );
 
 		/* ---- Barra de ronda */
@@ -369,9 +372,9 @@ class PAU_Admin {
 		echo '</div><div class="pau-bar-actions">';
 		if ( $is_live ) {
 			if ( $admin ) {
-				echo '<a class="pau-btn pau-btn--ghost pau-btn--sm" href="' . esc_url( self::url( 'rounds' ) . '#invitar' ) . '">' . self::icon( 'user' ) . ' ' . esc_html__( 'Invite', 'pautio' ) . '</a>'; // phpcs:ignore
+				echo '<a class="pau-btn pau-btn--ghost pau-btn--sm" href="' . esc_url( self::url( 'rounds' ) . '#invitar' ) . '">' . self::icon( 'user' ) . ' ' . esc_html__( 'Invite', 'pautio' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 			}
-			echo '<a class="pau-btn pau-btn--dark pau-btn--sm" href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener">' . self::icon( 'chat' ) . ' ' . esc_html__( 'Comment on the site', 'pautio' ) . '</a>'; // phpcs:ignore
+			echo '<a class="pau-btn pau-btn--dark pau-btn--sm" href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener">' . self::icon( 'chat' ) . ' ' . esc_html__( 'Comment on the site', 'pautio' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		} elseif ( $admin ) {
 			echo '<a class="pau-btn pau-btn--light pau-btn--sm" href="' . esc_url( self::url( 'rounds' ) ) . '">' . esc_html( $active ? __( 'Go to the active round', 'pautio' ) : __( 'Open or reopen a round', 'pautio' ) ) . '</a>';
 		}
@@ -393,7 +396,7 @@ class PAU_Admin {
 		}
 		echo '<label class="screen-reader-text" for="pau-s">' . esc_html__( 'Search', 'pautio' ) . '</label><input id="pau-s" type="search" name="s" value="' . esc_attr( $f['search'] ) . '" placeholder="' . esc_attr__( 'Search', 'pautio' ) . '" data-pau-key="/"></form>';
 		$n_filters = ( $f['breakpoint'] ? 1 : 0 ) + ( $f['category'] ? 1 : 0 );
-		echo '<details class="pau-more"' . ( $n_filters ? ' open' : '' ) . '><summary class="pau-chip">' . self::icon( 'filter' ) . ' ' . esc_html__( 'Filters', 'pautio' ) . ( $n_filters ? ' <b class="pau-count">' . (int) $n_filters . '</b>' : '' ) . '</summary><div class="pau-more-box">'; // phpcs:ignore
+		echo '<details class="pau-more"' . ( $n_filters ? ' open' : '' ) . '><summary class="pau-chip">' . self::icon( 'filter' ) . ' ' . esc_html__( 'Filters', 'pautio' ) . ( $n_filters ? ' <b class="pau-count">' . (int) $n_filters . '</b>' : '' ) . '</summary><div class="pau-more-box">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		echo '<div class="pau-more-row"><span>' . esc_html__( 'Device', 'pautio' ) . '</span>';
 		foreach ( array( '' => _x( 'All', 'devices filter', 'pautio' ), 'mobile' => self::label( 'breakpoint', 'mobile' ), 'tablet' => self::label( 'breakpoint', 'tablet' ), 'desktop' => self::label( 'breakpoint', 'desktop' ) ) as $k => $l ) {
 			$args = $base;
@@ -401,7 +404,7 @@ class PAU_Admin {
 			if ( $k ) {
 				$args['bp'] = $k;
 			}
-			echo '<a class="pau-chip pau-chip--sm' . ( $f['breakpoint'] === $k ? ' is-on' : '' ) . '" href="' . esc_url( self::url( '', $args ) ) . '">' . ( $k ? self::icon( $k ) : '' ) . esc_html( $l ) . '</a>'; // phpcs:ignore
+			echo '<a class="pau-chip pau-chip--sm' . ( $f['breakpoint'] === $k ? ' is-on' : '' ) . '" href="' . esc_url( self::url( '', $args ) ) . '">' . ( $k ? self::icon( $k ) : '' ) . esc_html( $l ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		}
 		echo '</div><div class="pau-more-row"><span>' . esc_html__( 'Category', 'pautio' ) . '</span>';
 		foreach ( self::labels()['category'] as $k => $l ) {
@@ -419,12 +422,12 @@ class PAU_Admin {
 			$clear = array_filter( array( 'round' => $rid, 'status' => $status ) );
 			if ( $f['search'] ) {
 				/* translators: 1: number of results, 2: search term */
-				$res = sprintf( _n( '%1$d result for “%2$s”', '%1$d results for “%2$s”', $total, 'pautio' ), $total, esc_html( $f['search'] ) );
+				$res = sprintf( _n( '%1$d result for “%2$s”', '%1$d results for “%2$s”', $total, 'pautio' ), $total, $f['search'] );
 			} else {
 				/* translators: %d: number of results */
 				$res = sprintf( _n( '%d result', '%d results', $total, 'pautio' ), $total );
 			}
-			echo '<p class="pau-results">' . $res . ' · <a href="' . esc_url( self::url( '', $clear ) ) . '">' . esc_html__( 'Clear filters', 'pautio' ) . '</a></p>'; // phpcs:ignore
+			echo '<p class="pau-results">' . esc_html( $res ) . ' · <a href="' . esc_url( self::url( '', $clear ) ) . '">' . esc_html__( 'Clear filters', 'pautio' ) . '</a></p>';
 		}
 
 		if ( ! $threads ) {
@@ -432,10 +435,10 @@ class PAU_Admin {
 			if ( $f['search'] || $n_filters ) {
 				echo '<p class="pau-lead">' . esc_html__( 'Nothing matches this search.', 'pautio' ) . '</p>';
 			} elseif ( 'active' === $status && $counts['total'] ) {
-				echo '<div class="pau-icon-tile pau-icon-tile--white">' . self::icon( 'check' ) . '</div><p class="pau-lead">' . esc_html__( 'All caught up.', 'pautio' ) . '</p><p class="pau-small">' . esc_html__( 'No comments are pending in this round.', 'pautio' ) . '</p>'; // phpcs:ignore
+				echo '<div class="pau-icon-tile pau-icon-tile--white">' . self::icon( 'check' ) . '</div><p class="pau-lead">' . esc_html__( 'All caught up.', 'pautio' ) . '</p><p class="pau-small">' . esc_html__( 'No comments are pending in this round.', 'pautio' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 			} elseif ( 'active' === $status ) {
-				echo '<div class="pau-icon-tile pau-icon-tile--white">' . self::icon( 'chat' ) . '</div><p class="pau-lead">' . esc_html__( 'No comments yet.', 'pautio' ) . '</p>'; // phpcs:ignore
-				echo $is_live ? '<p class="pau-small">' . wp_kses_post( __( 'Open the site, press <b>Comment</b> in the bottom bar and click on any element.', 'pautio' ) ) . '</p>' : '<p class="pau-small">' . esc_html__( 'This round is closed.', 'pautio' ) . '</p>'; // phpcs:ignore
+				echo '<div class="pau-icon-tile pau-icon-tile--white">' . self::icon( 'chat' ) . '</div><p class="pau-lead">' . esc_html__( 'No comments yet.', 'pautio' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
+				echo $is_live ? '<p class="pau-small">' . wp_kses_post( __( 'Open the site, press <b>Comment</b> in the bottom bar and click on any element.', 'pautio' ) ) . '</p>' : '<p class="pau-small">' . esc_html__( 'This round is closed.', 'pautio' ) . '</p>';
 			} else {
 				echo '<p class="pau-lead">' . esc_html__( 'Nothing here yet.', 'pautio' ) . '</p>';
 			}
@@ -464,7 +467,7 @@ class PAU_Admin {
 			self::form_open( 'create_round', 'pau-inline-form' );
 			echo '<label><span>' . esc_html__( 'Round name', 'pautio' ) . '</span><input type="text" name="name" maxlength="190" placeholder="' . esc_attr__( 'Home v2 review', 'pautio' ) . '" required></label>';
 			echo '<label><span>' . esc_html__( 'Due date (optional)', 'pautio' ) . '</span><input type="date" name="due"></label>';
-			echo '<button class="pau-btn pau-btn--dark" type="submit">' . esc_html__( 'Open round', 'pautio' ) . ' ' . self::icon( 'arrow' ) . '</button></form>'; // phpcs:ignore
+			echo '<button class="pau-btn pau-btn--dark" type="submit">' . esc_html__( 'Open round', 'pautio' ) . ' ' . self::icon( 'arrow' ) . '</button></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		} else {
 			echo '<p class="pau-small">' . esc_html__( 'Ask an administrator to open a round.', 'pautio' ) . '</p>';
 		}
@@ -478,15 +481,15 @@ class PAU_Admin {
 		$done    = 'resolved' === $t['status'];
 		echo '<article class="pau-row pau-row--' . esc_attr( $t['status'] ) . '">';
 		echo '<a class="pau-row-link" href="' . esc_url( $link ) . '"><span class="screen-reader-text">' . esc_html( sprintf( /* translators: %d: comment number */ __( 'Open comment #%d', 'pautio' ), (int) $t['number'] ) ) . '</span></a>';
-		echo '<span class="pau-pin" aria-hidden="true">' . ( $done ? self::icon( 'check' ) : (int) $t['number'] ) . '</span>'; // phpcs:ignore
+		echo '<span class="pau-pin" aria-hidden="true">' . ( $done ? self::icon( 'check' ) : (int) $t['number'] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		echo '<div class="pau-row-main">';
 		echo '<p class="pau-row-text">' . esc_html( mb_strimwidth( $first, 0, 260, '…' ) ) . '</p>';
 		echo '<div class="pau-row-meta">';
 		echo '<span class="pau-row-page">' . esc_html( self::page_label( $t ) ) . '</span>';
-		echo self::device( $t['breakpoint'] ); // phpcs:ignore
+		echo self::device( $t['breakpoint'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		echo '<span>' . esc_html( $t['created_by_name'] . ' · ' . self::ago( $t['updated_at'] ) ) . '</span>';
 		if ( $replies ) {
-			echo '<span class="pau-row-replies">' . self::icon( 'chat' ) . (int) $replies . '</span>'; // phpcs:ignore
+			echo '<span class="pau-row-replies">' . self::icon( 'chat' ) . (int) $replies . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		}
 		echo '</div></div>';
 		echo '<div class="pau-row-side">';
@@ -499,13 +502,13 @@ class PAU_Admin {
 		if ( $t['category'] ) {
 			echo '<span class="pau-tag">' . esc_html( self::label( 'category', $t['category'] ) ) . '</span>';
 		}
-		if ( current_user_can( 'pau_manage' ) ) {
+		if ( current_user_can( 'pautio_manage' ) ) {
 			self::form_open( 'update_thread', 'pau-row-action' );
 			echo '<input type="hidden" name="thread" value="' . (int) $t['id'] . '"><input type="hidden" name="after" value="back">';
 			if ( $done ) {
-				echo '<button class="pau-btn pau-btn--ghost pau-btn--sm" name="status" value="open" type="submit" title="' . esc_attr__( 'Reopen', 'pautio' ) . '">' . self::icon( 'undo' ) . '<span>' . esc_html__( 'Reopen', 'pautio' ) . '</span></button>'; // phpcs:ignore
+				echo '<button class="pau-btn pau-btn--ghost pau-btn--sm" name="status" value="open" type="submit" title="' . esc_attr__( 'Reopen', 'pautio' ) . '">' . self::icon( 'undo' ) . '<span>' . esc_html__( 'Reopen', 'pautio' ) . '</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 			} else {
-				echo '<button class="pau-btn pau-btn--light pau-btn--sm" name="status" value="resolved" type="submit" title="' . esc_attr__( 'Mark as resolved', 'pautio' ) . '">' . self::icon( 'check' ) . '<span>' . esc_html__( 'Resolve', 'pautio' ) . '</span></button>'; // phpcs:ignore
+				echo '<button class="pau-btn pau-btn--light pau-btn--sm" name="status" value="resolved" type="submit" title="' . esc_attr__( 'Mark as resolved', 'pautio' ) . '">' . self::icon( 'check' ) . '<span>' . esc_html__( 'Resolve', 'pautio' ) . '</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 			}
 			echo '</form>';
 		}
@@ -515,24 +518,24 @@ class PAU_Admin {
 	/* ================================================================ Detalle */
 
 	private static function page_thread( $id ) {
-		$t = PAU_Store::get_thread( $id );
+		$t = Pautio_Store::get_thread( $id );
 		self::shell_open( '' );
 		if ( ! $t ) {
-			echo '<section class="pau-panel pau-panel--white pau-empty"><p class="pau-lead">' . esc_html__( 'This comment no longer exists.', 'pautio' ) . '</p><a class="pau-btn pau-btn--dark" href="' . esc_url( self::url() ) . '">' . self::icon( 'back' ) . ' ' . esc_html__( 'Back to inbox', 'pautio' ) . '</a></section>'; // phpcs:ignore
+			echo '<section class="pau-panel pau-panel--white pau-empty"><p class="pau-lead">' . esc_html__( 'This comment no longer exists.', 'pautio' ) . '</p><a class="pau-btn pau-btn--dark" href="' . esc_url( self::url() ) . '">' . self::icon( 'back' ) . ' ' . esc_html__( 'Back to inbox', 'pautio' ) . '</a></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 			self::shell_close();
 			return;
 		}
-		$comments = PAU_Store::get_comments( $t['id'] );
-		$round    = PAU_Store::get_round( $t['round_id'] );
-		$active   = PAU_Store::active_round();
+		$comments = Pautio_Store::get_comments( $t['id'] );
+		$round    = Pautio_Store::get_round( $t['round_id'] );
+		$active   = Pautio_Store::active_round();
 		$ctx      = is_array( $t['wp_context'] ) ? $t['wp_context'] : array();
 		$el       = is_array( $t['element'] ) ? $t['element'] : array();
 		$env      = is_array( $t['env'] ) ? $t['env'] : array();
 		$anc      = is_array( $t['anchor'] ) ? $t['anchor'] : array();
 		$post     = $t['post_id'] ? get_post( $t['post_id'] ) : null;
 		$live     = $active && (int) $active['id'] === $t['round_id'];
-		$view     = $live ? add_query_arg( 'pau_focus', $t['id'], home_url( $t['url'] ) ) : home_url( $t['url'] );
-		$can      = current_user_can( 'pau_manage' );
+		$view     = $live ? add_query_arg( 'pautio_focus', $t['id'], home_url( $t['url'] ) ) : home_url( $t['url'] );
+		$can      = current_user_can( 'pautio_manage' );
 		$merged   = 'merged' === $t['status'];
 
 		$queue = self::queue( $t['round_id'] );
@@ -543,9 +546,9 @@ class PAU_Admin {
 		/* ---- Cabecera */
 		echo '<section class="pau-bar pau-bar--detail">';
 		echo '<div class="pau-bar-main">';
-		echo '<a class="pau-btn pau-btn--ghost pau-btn--sm" href="' . esc_url( self::url( '', array( 'round' => $t['round_id'] ) ) ) . '">' . self::icon( 'back' ) . ' ' . esc_html__( 'Inbox', 'pautio' ) . '</a>'; // phpcs:ignore
+		echo '<a class="pau-btn pau-btn--ghost pau-btn--sm" href="' . esc_url( self::url( '', array( 'round' => $t['round_id'] ) ) ) . '">' . self::icon( 'back' ) . ' ' . esc_html__( 'Inbox', 'pautio' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		echo '<span class="pau-pager">';
-		echo $prev ? '<a class="pau-icon-btn" href="' . esc_url( self::url( '', array( 'thread' => $prev ) ) ) . '" data-pau-key="ArrowLeft" title="' . esc_attr__( 'Previous (←)', 'pautio' ) . '">' . self::icon( 'back' ) . '</a>' : '<span class="pau-icon-btn is-off">' . self::icon( 'back' ) . '</span>'; // phpcs:ignore
+		echo $prev ? '<a class="pau-icon-btn" href="' . esc_url( self::url( '', array( 'thread' => $prev ) ) ) . '" data-pau-key="ArrowLeft" title="' . esc_attr__( 'Previous (←)', 'pautio' ) . '">' . self::icon( 'back' ) . '</a>' : '<span class="pau-icon-btn is-off">' . self::icon( 'back' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		if ( false !== $pos ) {
 			/* translators: 1: position in the queue, 2: total number of pending comments */
 				echo '<span>' . esc_html( sprintf( __( '%1$d of %2$d to do', 'pautio' ), $pos + 1, count( $queue ) ) ) . '</span>';
@@ -555,17 +558,17 @@ class PAU_Admin {
 		} else {
 			echo '<span>' . esc_html__( 'Nothing pending', 'pautio' ) . '</span>';
 		}
-		echo $next ? '<a class="pau-icon-btn" href="' . esc_url( self::url( '', array( 'thread' => $next ) ) ) . '" data-pau-key="ArrowRight" title="' . esc_attr__( 'Next (→)', 'pautio' ) . '">' . self::icon( 'arrow' ) . '</a>' : '<span class="pau-icon-btn is-off">' . self::icon( 'arrow' ) . '</span>'; // phpcs:ignore
+		echo $next ? '<a class="pau-icon-btn" href="' . esc_url( self::url( '', array( 'thread' => $next ) ) ) . '" data-pau-key="ArrowRight" title="' . esc_attr__( 'Next (→)', 'pautio' ) . '">' . self::icon( 'arrow' ) . '</a>' : '<span class="pau-icon-btn is-off">' . self::icon( 'arrow' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		echo '</span></div><div class="pau-bar-actions">';
 		$el_doc = ! empty( $ctx['elementor']['doc'] ) ? get_post( (int) $ctx['elementor']['doc'] ) : null;
 		if ( $el_doc && current_user_can( 'edit_post', $el_doc->ID ) ) {
 			$tpl   = get_post_meta( $el_doc->ID, '_elementor_template_type', true );
 			$where = array( 'header' => __( 'Edit header', 'pautio' ), 'footer' => __( 'Edit footer', 'pautio' ), 'popup' => __( 'Edit popup', 'pautio' ) )[ $tpl ] ?? __( 'Edit in Elementor', 'pautio' );
-			echo '<a class="pau-btn pau-btn--light pau-btn--sm" href="' . esc_url( admin_url( 'post.php?post=' . $el_doc->ID . '&action=elementor' ) ) . '" target="_blank" rel="noopener">' . self::icon( 'pencil' ) . ' ' . esc_html( $where ) . '</a>'; // phpcs:ignore
+			echo '<a class="pau-btn pau-btn--light pau-btn--sm" href="' . esc_url( admin_url( 'post.php?post=' . $el_doc->ID . '&action=elementor' ) ) . '" target="_blank" rel="noopener">' . self::icon( 'pencil' ) . ' ' . esc_html( $where ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		} elseif ( $post && current_user_can( 'edit_post', $post->ID ) ) {
-			echo '<a class="pau-btn pau-btn--light pau-btn--sm" href="' . esc_url( get_edit_post_link( $post->ID, 'raw' ) ) . '" target="_blank" rel="noopener">' . self::icon( 'pencil' ) . ' ' . esc_html__( 'Edit page', 'pautio' ) . '</a>'; // phpcs:ignore
+			echo '<a class="pau-btn pau-btn--light pau-btn--sm" href="' . esc_url( get_edit_post_link( $post->ID, 'raw' ) ) . '" target="_blank" rel="noopener">' . self::icon( 'pencil' ) . ' ' . esc_html__( 'Edit page', 'pautio' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		}
-		echo '<a class="pau-btn pau-btn--dark pau-btn--sm" href="' . esc_url( $view ) . '" target="_blank" rel="noopener">' . self::icon( 'eye' ) . ' ' . esc_html( $live ? __( 'View on site', 'pautio' ) : __( 'Open page', 'pautio' ) ) . '</a>'; // phpcs:ignore
+		echo '<a class="pau-btn pau-btn--dark pau-btn--sm" href="' . esc_url( $view ) . '" target="_blank" rel="noopener">' . self::icon( 'eye' ) . ' ' . esc_html( $live ? __( 'View on site', 'pautio' ) : __( 'Open page', 'pautio' ) ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		echo '</div></section>';
 
 		echo '<div class="pau-grid pau-grid--detail">';
@@ -579,7 +582,7 @@ class PAU_Admin {
 		$vw  = $vw >= 280 && $vw <= 2560 ? $vw : $def[0];
 		$vh  = $vh >= 400 && $vh <= 1600 ? $vh : $def[1];
 		$preview = array(
-			'src'    => add_query_arg( 'pau_preview', '1', home_url( $t['url'] ) ),
+			'src'    => add_query_arg( 'pautio_preview', '1', home_url( $t['url'] ) ),
 			'w'      => $vw,
 			'h'      => $vh,
 			'anchor' => $anc,
@@ -587,20 +590,20 @@ class PAU_Admin {
 			'done'   => 'resolved' === $t['status'],
 		);
 		echo '<section class="pau-panel pau-panel--white pau-preview-panel">';
-		echo '<div class="pau-preview-head"><span class="pau-label">' . esc_html__( 'Preview · as it looks now', 'pautio' ) . '</span><span class="pau-preview-meta">' . self::device( $t['breakpoint'] ) . '<span>' . (int) $vw . '×' . (int) $vh . '</span></span></div>'; // phpcs:ignore
+		echo '<div class="pau-preview-head"><span class="pau-label">' . esc_html__( 'Preview · as it looks now', 'pautio' ) . '</span><span class="pau-preview-meta">' . self::device( $t['breakpoint'] ) . '<span>' . (int) $vw . '×' . (int) $vh . '</span></span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		echo '<div class="pau-preview" data-pau-preview="' . esc_attr( wp_json_encode( $preview ) ) . '"><div class="pau-preview-stage"><iframe title="' . esc_attr__( 'Page preview', 'pautio' ) . '" tabindex="-1" loading="lazy"></iframe></div><p class="pau-preview-status" role="status">' . esc_html__( 'Loading the page…', 'pautio' ) . '</p></div>';
 		echo '</section>';
 
 		/* ---- Conversación */
 		echo '<section class="pau-panel pau-panel--white pau-convo">';
-		echo '<header class="pau-convo-head"><span class="pau-pin pau-pin--lg pau-pin--' . esc_attr( $t['status'] ) . '">' . ( 'resolved' === $t['status'] ? self::icon( 'check' ) : (int) $t['number'] ) . '</span><div>'; // phpcs:ignore
+		echo '<header class="pau-convo-head"><span class="pau-pin pau-pin--lg pau-pin--' . esc_attr( $t['status'] ) . '">' . ( 'resolved' === $t['status'] ? self::icon( 'check' ) : (int) $t['number'] ) . '</span><div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		echo '<h2 class="pau-title">' . esc_html( self::page_label( $t ) ) . '</h2>';
-		echo '<p class="pau-small pau-muted pau-convo-sub">' . self::device( $t['breakpoint'] ) . '<span>' . esc_html( $t['url'] . ( $round ? ' · ' . $round['name'] : '' ) ) . '</span></p></div></header>'; // phpcs:ignore
+		echo '<p class="pau-small pau-muted pau-convo-sub">' . self::device( $t['breakpoint'] ) . '<span>' . esc_html( $t['url'] . ( $round ? ' · ' . $round['name'] : '' ) ) . '</span></p></div></header>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		if ( $merged ) {
 			/* translators: %s: URL of the comment this one was merged into */
 			echo '<div class="pau-flash pau-flash--info"><p>' . wp_kses_post( sprintf( __( 'This comment is merged into <a href="%s">another one</a>; continue there.', 'pautio' ), esc_url( self::url( '', array( 'thread' => $t['merged_into'] ) ) ) ) ) . '</p></div>';
 		}
-		if ( ! empty( $t['design_change'] ) && PAU_Design::allowed() ) {
+		if ( ! empty( $t['design_change'] ) && Pautio_Design::allowed() ) {
             $design = $t['design_change'];
             echo '<section class="pau-panel"><b>Inspect · ' . esc_html( $design['scope'] ) . '</b>';
             foreach ( $design['changes'] as $change ) {
@@ -626,9 +629,9 @@ class PAU_Admin {
 			echo '<label class="screen-reader-text" for="pau-body">' . esc_html_x( 'Reply', 'noun: reply field label', 'pautio' ) . '</label><textarea id="pau-body" name="body" rows="3" maxlength="2000" placeholder="' . esc_attr__( 'Write a reply… (the client will see it)', 'pautio' ) . '" required data-pau-submit></textarea>';
 			echo '<div class="pau-reply-foot"><span class="pau-hint">' . esc_html__( '⌘/Ctrl + Enter to send', 'pautio' ) . '</span>';
 			if ( 'resolved' !== $t['status'] ) {
-				echo '<button class="pau-btn pau-btn--light" type="submit" name="resolve" value="1">' . self::icon( 'check' ) . ' ' . esc_html__( 'Reply and resolve', 'pautio' ) . '</button>'; // phpcs:ignore
+				echo '<button class="pau-btn pau-btn--light" type="submit" name="resolve" value="1">' . self::icon( 'check' ) . ' ' . esc_html__( 'Reply and resolve', 'pautio' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 			}
-			echo '<button class="pau-btn pau-btn--dark" type="submit" data-pau-default>' . esc_html_x( 'Reply', 'verb: submit button', 'pautio' ) . ' ' . self::icon( 'arrow' ) . '</button></div>'; // phpcs:ignore
+			echo '<button class="pau-btn pau-btn--dark" type="submit" data-pau-default>' . esc_html_x( 'Reply', 'verb: submit button', 'pautio' ) . ' ' . self::icon( 'arrow' ) . '</button></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 			echo '</form>';
 		}
 		echo '</section>';
@@ -644,7 +647,7 @@ class PAU_Admin {
 			foreach ( array( 'open', 'in_progress', 'resolved' ) as $k ) {
 				$l  = self::label( 'status', $k );
 				$on = $t['status'] === $k;
-				echo '<button type="submit" name="status" value="' . esc_attr( $k ) . '" class="pau-seg-btn' . ( $on ? ' is-on' : '' ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' disabled' : '' ) . '>' . ( 'resolved' === $k ? self::icon( 'check' ) : '' ) . esc_html( $l ) . '</button>'; // phpcs:ignore
+				echo '<button type="submit" name="status" value="' . esc_attr( $k ) . '" class="pau-seg-btn' . ( $on ? ' is-on' : '' ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '"' . ( $on ? ' disabled' : '' ) . '>' . ( 'resolved' === $k ? self::icon( 'check' ) : '' ) . esc_html( $l ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 			}
 			echo '</div>';
 			if ( 'resolved' !== $t['status'] && $next ) {
@@ -659,8 +662,8 @@ class PAU_Admin {
 			echo '</label><label><span class="pau-label">' . esc_html__( 'Category', 'pautio' ) . '</span>';
 			self::select( 'category', 'category', $t['category'], null, true );
 			echo '</label><label><span class="pau-label">' . esc_html__( 'Assignee', 'pautio' ) . '</span><select name="assignee" class="pau-select" data-pau-autosave><option value="0">' . esc_html__( 'Unassigned', 'pautio' ) . '</option>';
-			foreach ( get_users( array( 'capability' => 'pau_manage', 'fields' => array( 'ID', 'display_name' ) ) ) as $u ) {
-				if ( PAU_Auth::is_agent( (int) $u->ID ) ) {
+			foreach ( get_users( array( 'capability' => 'pautio_manage', 'fields' => array( 'ID', 'display_name' ) ) ) as $u ) {
+				if ( Pautio_Auth::is_agent( (int) $u->ID ) ) {
 					continue;
 				}
 				echo '<option value="' . (int) $u->ID . '"' . selected( $t['assignee'], (int) $u->ID, false ) . '>' . esc_html( $u->display_name ) . '</option>';
@@ -696,7 +699,7 @@ class PAU_Admin {
 		}
 		$device = self::label( 'breakpoint', $t['breakpoint'] ) . ( $t['viewport'] ? ' · ' . $t['viewport'] : '' );
 		$ua     = self::ua_label( isset( $env['ua'] ) && is_scalar( $env['ua'] ) ? $env['ua'] : '' );
-		echo '<dt>' . esc_html__( 'Device', 'pautio' ) . '</dt><dd>' . self::device( $t['breakpoint'], false ) . ' ' . esc_html( $device . ( $ua ? ' · ' . $ua : '' ) ) . '</dd>'; // phpcs:ignore
+		echo '<dt>' . esc_html__( 'Device', 'pautio' ) . '</dt><dd>' . self::device( $t['breakpoint'], false ) . ' ' . esc_html( $device . ( $ua ? ' · ' . $ua : '' ) ) . '</dd>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 		echo '<dt>' . esc_html__( 'Created', 'pautio' ) . '</dt><dd>' . esc_html( self::date( $t['created_at'] ) ) . '</dd>';
 		echo '</dl>';
 
@@ -740,14 +743,14 @@ class PAU_Admin {
 	/* ================================================================ Rondas */
 
 	public static function page_rounds() {
-		$active = PAU_Store::active_round();
-		$rounds = PAU_Store::list_rounds();
+		$active = Pautio_Store::active_round();
+		$rounds = Pautio_Store::list_rounds();
 		self::shell_open( 'rounds' );
 		echo '<div class="pau-stack">';
 
 		if ( $active ) {
-			$c      = PAU_Store::round_counts( $active['id'] );
-			$guests = PAU_Store::list_guests( $active['id'] );
+			$c      = Pautio_Store::round_counts( $active['id'] );
+			$guests = Pautio_Store::list_guests( $active['id'] );
 
 			echo '<section class="pau-bar">';
 			echo '<div class="pau-bar-main"><span class="pau-dot is-live" aria-hidden="true"></span><h2 class="pau-bar-title">' . esc_html( $active['name'] ) . '</h2><span class="pau-bar-meta">' . esc_html( self::round_meta( $active ) . ' · ' . sprintf( /* translators: %d: number of pending comments */ __( '%d to do', 'pautio' ), $c['active'] ) ) . '</span></div>';
@@ -770,7 +773,7 @@ class PAU_Admin {
 				echo '<option value="' . (int) $d . '"' . ( 14 === $d ? ' selected' : '' ) . '>' . esc_html( sprintf( _n( '%d day', '%d days', $d, 'pautio' ), $d ) ) . '</option>';
 			}
 			echo '</select></label>';
-			echo '<button class="pau-btn pau-btn--dark" type="submit">' . esc_html__( 'Create link', 'pautio' ) . ' ' . self::icon( 'arrow' ) . '</button>'; // phpcs:ignore
+			echo '<button class="pau-btn pau-btn--dark" type="submit">' . esc_html__( 'Create link', 'pautio' ) . ' ' . self::icon( 'arrow' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 			echo '<label class="pau-check"><input type="checkbox" name="send" value="1"> ' . esc_html__( 'Send it by email', 'pautio' ) . '</label>';
 			echo '</form>';
 
@@ -801,7 +804,7 @@ class PAU_Admin {
 			self::form_open( 'create_round', 'pau-inline-form' );
 			echo '<label><span>' . esc_html__( 'Name', 'pautio' ) . '</span><input type="text" name="name" maxlength="190" placeholder="' . esc_attr__( 'Home v2 review', 'pautio' ) . '" required></label>';
 			echo '<label><span>' . wp_kses_post( __( 'Due date <i>(optional)</i>', 'pautio' ) ) . '</span><input type="date" name="due"></label>';
-			echo '<button class="pau-btn pau-btn--dark" type="submit">' . esc_html__( 'Open round', 'pautio' ) . ' ' . self::icon( 'arrow' ) . '</button></form>'; // phpcs:ignore
+			echo '<button class="pau-btn pau-btn--dark" type="submit">' . esc_html__( 'Open round', 'pautio' ) . ' ' . self::icon( 'arrow' ) . '</button></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 			echo '</section>';
 		}
 
@@ -811,10 +814,10 @@ class PAU_Admin {
 			echo '<div class="pau-section-head"><h2 class="pau-title">' . esc_html__( 'Previous rounds', 'pautio' ) . '</h2></div>';
 			echo '<div class="pau-table-wrap"><table class="pau-table"><thead><tr><th>' . esc_html__( 'Round', 'pautio' ) . '</th><th>' . esc_html__( 'Pending', 'pautio' ) . '</th><th>' . esc_html_x( 'Resolved', 'table column (plural)', 'pautio' ) . '</th><th>' . esc_html_x( 'Created', 'table column, feminine noun', 'pautio' ) . '</th><th><span class="screen-reader-text">' . esc_html__( 'Actions', 'pautio' ) . '</span></th></tr></thead><tbody>';
 			foreach ( $history as $r ) {
-				$c = PAU_Store::round_counts( $r['id'] );
+				$c = Pautio_Store::round_counts( $r['id'] );
 				echo '<tr><td><a href="' . esc_url( self::url( '', array( 'round' => $r['id'], 'status' => 'all' ) ) ) . '"><b>' . esc_html( $r['name'] ) . '</b></a></td>';
 				echo '<td>' . (int) $c['active'] . '</td><td>' . (int) $c['resolved'] . '</td><td>' . esc_html( wp_date( 'j M Y', strtotime( $r['created_at'] . ' UTC' ) ) ) . '</td><td class="pau-right pau-nowrap">';
-				echo '<a class="pau-btn pau-btn--ghost pau-btn--sm" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=pau_export&round=' . $r['id'] ), 'pau_export' ) ) . '" title="' . esc_attr__( 'Download as JSON', 'pautio' ) . '">' . self::icon( 'download' ) . ' JSON</a> '; // phpcs:ignore
+				echo '<a class="pau-btn pau-btn--ghost pau-btn--sm" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=pautio_export&round=' . $r['id'] ), 'pautio_export' ) ) . '" title="' . esc_attr__( 'Download as JSON', 'pautio' ) . '">' . self::icon( 'download' ) . ' JSON</a> '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 				if ( ! $active ) {
 					self::form_open( 'round_status', 'pau-inline' );
 					echo '<input type="hidden" name="round" value="' . (int) $r['id'] . '"><input type="hidden" name="status" value="open"><button class="pau-btn pau-btn--ghost pau-btn--sm" type="submit">' . esc_html__( 'Reopen', 'pautio' ) . '</button></form> ';
@@ -843,22 +846,27 @@ class PAU_Admin {
 		echo '<div class="pau-stack">';
 		echo '<section class="pau-panel pau-panel--violet pau-section-head"><h2 class="pau-title">' . esc_html__( 'Settings', 'pautio' ) . '</h2><p class="pau-small">' . esc_html__( 'Pautio is free and open source. Every feature is included, with no license or account.', 'pautio' ) . '</p></section>';
 		echo '<div class="pau-grid pau-grid--two"><section class="pau-panel pau-panel--white pau-stack">';
-		PAU_Brand::render();
+		Pautio_Brand::render();
 		echo '</section><section class="pau-panel pau-panel--white pau-stack">';
-		PAU_Webhooks::render();
+		Pautio_Webhooks::render();
 		echo '</section></div>';
+		echo '<section class="pau-panel pau-panel--white pau-stack"><h2 class="pau-title">' . esc_html__( 'Data', 'pautio' ) . '</h2>';
+		echo '<p class="pau-small">' . esc_html__( 'If you delete the plugin, your rounds, comments and settings stay in the database so you can reinstall it later. Tick the box if you want them deleted too. That cannot be undone: download the JSON of each round first.', 'pautio' ) . '</p>';
+		self::form_open( 'data_save', 'pau-stack' );
+		echo '<label class="pau-check"><input type="checkbox" name="delete_data" value="1"' . checked( (bool) get_option( 'pautio_delete_data' ), true, false ) . '> ' . esc_html__( 'Delete all Pautio data when the plugin is deleted', 'pautio' ) . '</label>';
+		echo '<div><button class="pau-btn pau-btn--dark" type="submit">' . esc_html__( 'Save', 'pautio' ) . '</button></div></form></section>';
 		echo '<p class="pau-small">' . esc_html__( 'Privacy: comments are stored on this site. Pautio only contacts an external service if you set up a webhook.', 'pautio' ) . '</p>';
 		echo '</div>';
 		self::shell_close();
 	}
 
 	public static function page_ai() {
-		$endpoint = rest_url( PAU_Rest::NS . '/mcp' );
+		$endpoint = rest_url( Pautio_Rest::NS . '/mcp' );
 		$agent    = self::agent_user();
 		$pws      = ( $agent && class_exists( 'WP_Application_Passwords' ) ) ? WP_Application_Passwords::get_user_application_passwords( $agent->ID ) : array();
-		$creds    = get_transient( 'pau_agent_creds_' . get_current_user_id() );
+		$creds    = get_transient( 'pautio_agent_creds_' . get_current_user_id() );
 		if ( $creds ) {
-			delete_transient( 'pau_agent_creds_' . get_current_user_id() );
+			delete_transient( 'pautio_agent_creds_' . get_current_user_id() );
 		}
 		$available = function_exists( 'wp_is_application_passwords_available' ) ? wp_is_application_passwords_available() : false;
 
@@ -915,7 +923,7 @@ class PAU_Admin {
 		}
 		echo '<p class="pau-small">' . wp_kses_post( __( 'A dedicated <b>AI Agent</b> user is created that can only read and manage comments: it cannot edit posts, install anything or access settings. Each credential can be revoked.', 'pautio' ) ) . '</p>';
 		self::form_open( 'create_agent' );
-		echo '<button class="pau-btn pau-btn--dark" type="submit"' . disabled( ! $available, true, false ) . '>' . self::icon( 'bot' ) . ' ' . esc_html( $agent ? __( 'Generate new credential', 'pautio' ) : __( 'Create agent and credential', 'pautio' ) ) . '</button></form>'; // phpcs:ignore
+		echo '<button class="pau-btn pau-btn--dark" type="submit"' . disabled( ! $available, true, false ) . '>' . self::icon( 'bot' ) . ' ' . esc_html( $agent ? __( 'Generate new credential', 'pautio' ) : __( 'Create agent and credential', 'pautio' ) ) . '</button></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon() and device() return fixed or already escaped markup.
 
 		if ( $agent && $pws ) {
 			echo '<div class="pau-table-wrap"><table class="pau-table"><thead><tr><th>' . esc_html__( 'Credential', 'pautio' ) . '</th><th>' . esc_html_x( 'Created', 'table column, feminine noun', 'pautio' ) . '</th><th>' . esc_html__( 'Last used', 'pautio' ) . '</th><th></th></tr></thead><tbody>';
@@ -942,9 +950,9 @@ class PAU_Admin {
 		echo '</div>';
 
 		echo '<section class="pau-panel pau-panel--white">';
-		echo '<details class="pau-tech"><summary>' . esc_html( sprintf( /* translators: %d: number of tools */ __( 'Tools the AI will see (%d)', 'pautio' ), count( PAU_Tools::definitions() ) ) ) . '</summary>';
+		echo '<details class="pau-tech"><summary>' . esc_html( sprintf( /* translators: %d: number of tools */ __( 'Tools the AI will see (%d)', 'pautio' ), count( Pautio_Tools::definitions() ) ) ) . '</summary>';
 		echo '<div class="pau-tools">';
-		foreach ( PAU_Tools::definitions() as $name => $d ) {
+		foreach ( Pautio_Tools::definitions() as $name => $d ) {
 			echo '<div class="pau-tool"><div class="pau-tool-head"><code>' . esc_html( str_replace( '-', '_', $name ) ) . '</code><span class="pau-tag ' . ( $d['readonly'] ? 'pau-tag--resolved' : 'pau-tag--in_progress' ) . '">' . esc_html( $d['readonly'] ? _x( 'Read', 'tool type', 'pautio' ) : _x( 'Manage', 'tool type', 'pautio' ) ) . '</span></div><p>' . esc_html( $d['title'] ) . '</p></div>';
 		}
 		echo '</div>';
@@ -969,19 +977,20 @@ class PAU_Admin {
 		$out = '';
 		switch ( $r['object_type'] ) {
 			case 'thread':
-				$t   = PAU_Store::get_thread( $id );
+				$t   = Pautio_Store::get_thread( $id );
 				$out = $t
 					? '<a href="' . esc_url( self::url( '', array( 'thread' => $id ) ) ) . '">#' . (int) $t['number'] . '</a> <span class="pau-muted">' . esc_html( $t['url'] ) . '</span>'
 					: '<span class="pau-muted">' . esc_html_x( '(deleted)', 'comment', 'pautio' ) . '</span>';
 				break;
 			case 'round':
-				$ro  = PAU_Store::get_round( $id );
+				$ro  = Pautio_Store::get_round( $id );
 				$del = 'round.delete' === $r['action'] ? json_decode( (string) $r['before_data'], true ) : null;
+				/* translators: %s: name of a review round */
 				$q   = _x( '“%s”', 'quotation marks around a text', 'pautio' );
 				$out = $ro ? sprintf( $q, esc_html( $ro['name'] ) ) : ( ! empty( $del['name'] ) ? sprintf( $q, esc_html( $del['name'] ) ) : '<span class="pau-muted">' . esc_html_x( '(deleted)', 'round', 'pautio' ) . '</span>' );
 				break;
 			case 'guest':
-				$g   = PAU_Store::get_guest( $id );
+				$g   = Pautio_Store::get_guest( $id );
 				$out = $g ? esc_html( $g['name'] ) : '';
 				break;
 			case 'user':
@@ -1011,9 +1020,10 @@ class PAU_Admin {
 					$u = $v ? get_userdata( (int) $v ) : null;
 					return $u ? $u->display_name : __( 'Unassigned', 'pautio' );
 				case 'merged_into':
-					$t = PAU_Store::get_thread( (int) $v );
+					$t = Pautio_Store::get_thread( (int) $v );
 					return $t ? '#' . $t['number'] : '#?';
 				case 'texto':
+					/* translators: %s: quoted comment text */
 					return sprintf( _x( '“%s”', 'quotation marks around a text', 'pautio' ), $v );
 			}
 			return '' === (string) $v ? '—' : (string) $v;
@@ -1023,7 +1033,7 @@ class PAU_Admin {
 	}
 
 	public static function page_activity() {
-		$rows = PAU_Store::list_audit( 200 );
+		$rows = Pautio_Store::list_audit( 200 );
 		$map  = array(
 			'round.create'   => __( 'opened the round', 'pautio' ),
 			'round.close'    => __( 'closed the round', 'pautio' ),
@@ -1061,7 +1071,7 @@ class PAU_Admin {
 				}
 				echo '<tr><td class="pau-nowrap">' . esc_html( self::ago( $r['created_at'] ) ) . '</td>';
 				echo '<td class="pau-nowrap"><b>' . esc_html( $r['actor_name'] ) . '</b> <span class="pau-tag pau-tag--' . esc_attr( $r['actor_type'] ) . '">' . esc_html( self::label( 'actor', $r['actor_type'] ) ) . '</span></td>';
-				echo '<td>' . esc_html( $map[ $r['action'] ] ?? $r['action'] ) . ' ' . $obj . '</td><td class="pau-muted">' . esc_html( mb_strimwidth( $detail, 0, 200, '…' ) ) . '</td></tr>'; // phpcs:ignore
+				echo '<td>' . esc_html( $map[ $r['action'] ] ?? $r['action'] ) . ' ' . wp_kses_post( $obj ) . '</td><td class="pau-muted">' . esc_html( mb_strimwidth( $detail, 0, 200, '…' ) ) . '</td></tr>';
 			}
 			echo '</tbody></table></div>';
 		}
@@ -1071,11 +1081,11 @@ class PAU_Admin {
 
 	/* ================================================================ Acciones */
 
-	public static function guard( $action, $cap ) {
+	/** Comprueba el permiso; cada acción verifica además su propio nonce. */
+	public static function guard( $cap ) {
 		if ( ! current_user_can( $cap ) ) {
 			wp_die( esc_html__( 'Permission denied.', 'pautio' ), 403 );
 		}
-		check_admin_referer( 'pau_' . $action );
 	}
 
 	private static function back( $fallback ) {
@@ -1098,31 +1108,34 @@ class PAU_Admin {
 	}
 
 	private static function me() {
-		return PAU_Auth::current_actor();
+		return Pautio_Auth::current_actor();
 	}
 
 	public static function action_create_round() {
-		self::guard( 'create_round', 'manage_options' );
+		self::guard( 'manage_options' );
+		check_admin_referer( 'pautio_create_round' );
 		$due = isset( $_POST['due'] ) ? sanitize_text_field( wp_unslash( $_POST['due'] ) ) : '';
 		$due = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $due ) ? $due . ' 23:59:59' : null;
-		$r   = PAU_Store::create_round( isset( $_POST['name'] ) ? wp_unslash( $_POST['name'] ) : '', $due, self::me() );
+		$r   = Pautio_Store::create_round( isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '', $due, self::me() );
 		is_wp_error( $r ) ? self::flash( 'error', $r->get_error_message() ) : self::flash( 'success', __( 'Round opened. You can now comment on the site or invite your client.', 'pautio' ) );
 		self::back( self::url( 'rounds' ) );
 		exit;
 	}
 
 	public static function action_round_status() {
-		self::guard( 'round_status', 'manage_options' );
+		self::guard( 'manage_options' );
+		check_admin_referer( 'pautio_round_status' );
 		$status = isset( $_POST['status'] ) && 'open' === $_POST['status'] ? 'open' : 'closed';
-		$r      = PAU_Store::set_round_status( (int) ( $_POST['round'] ?? 0 ), $status, self::me() );
+		$r      = Pautio_Store::set_round_status( ( isset( $_POST['round'] ) ? absint( $_POST['round'] ) : 0 ), $status, self::me() );
 		is_wp_error( $r ) ? self::flash( 'error', $r->get_error_message() ) : self::flash( 'success', 'open' === $status ? __( 'Round reopened.', 'pautio' ) : __( 'Round closed. The widget and the public endpoint are switched off.', 'pautio' ) );
 		wp_safe_redirect( self::url( 'rounds' ) );
 		exit;
 	}
 
 	public static function action_invite() {
-		self::guard( 'invite', 'manage_options' );
-		$round = PAU_Store::active_round();
+		self::guard( 'manage_options' );
+		check_admin_referer( 'pautio_invite' );
+		$round = Pautio_Store::active_round();
 		if ( ! $round ) {
 			self::flash( 'error', __( 'There is no open round.', 'pautio' ) );
 			self::back( self::url( 'rounds' ) );
@@ -1130,7 +1143,7 @@ class PAU_Admin {
 		$name  = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
 		$email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
 		$days  = isset( $_POST['days'] ) ? (int) $_POST['days'] : 14;
-		$g     = PAU_Store::create_guest( $round['id'], $name, $email, $days, self::me() );
+		$g     = Pautio_Store::create_guest( $round['id'], $name, $email, $days, self::me() );
 		$link  = add_query_arg( 'pau', $g['token'], home_url( '/' ) );
 		/* translators: %s: guest name */
 			$msg   = sprintf( __( 'Link created for %s. Copy it now: for security it is not stored and cannot be viewed again.', 'pautio' ), $name );
@@ -1140,7 +1153,7 @@ class PAU_Admin {
 				/* translators: %s: site name */
 					sprintf( __( 'Review of %s: leave your comments', 'pautio' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
 					/* translators: 1: guest name, 2: review link, 3: number of days */
-					sprintf( __( "Hi %s:\n\nYou can now review the site and leave your comments directly on it.\n\n1. Open this link: %s\n2. Click “Comment” in the bottom bar.\n3. Click on what you want to change and write your comment.\n\nThe link is personal and expires in %d days.\n", 'pautio' ), $name, $link, $days ) . PAU_Brand::email_footer()
+					sprintf( __( "Hi %1\$s:\n\nYou can now review the site and leave your comments directly on it.\n\n1. Open this link: %2\$s\n2. Click “Comment” in the bottom bar.\n3. Click on what you want to change and write your comment.\n\nThe link is personal and expires in %3\$d days.\n", 'pautio' ), $name, $link, $days ) . Pautio_Brand::email_footer()
 			);
 			$msg .= ' ' . ( $sent ? __( 'It has also been sent by email.', 'pautio' ) : __( 'The email could not be sent (check your mail settings).', 'pautio' ) );
 		}
@@ -1150,10 +1163,11 @@ class PAU_Admin {
 	}
 
 	public static function action_regen_guest() {
-		self::guard( 'regen_guest', 'manage_options' );
-		$id    = (int) ( $_POST['guest'] ?? 0 );
-		$token = PAU_Store::regenerate_guest( $id, self::me() );
-		$g     = PAU_Store::get_guest( $id );
+		self::guard( 'manage_options' );
+		check_admin_referer( 'pautio_regen_guest' );
+		$id    = isset( $_POST['guest'] ) ? absint( $_POST['guest'] ) : 0;
+		$token = Pautio_Store::regenerate_guest( $id, self::me() );
+		$g     = Pautio_Store::get_guest( $id );
 		if ( $token && $g ) {
 			/* translators: %s: guest name */
 				self::flash( 'success', sprintf( __( 'New link for %s. The previous one no longer works. Copy it now: it cannot be viewed again.', 'pautio' ), $g['name'] ), array( 'copy' => array( __( 'Review link', 'pautio' ) => add_query_arg( 'pau', $token, home_url( '/' ) ) ) ) );
@@ -1165,16 +1179,18 @@ class PAU_Admin {
 	}
 
 	public static function action_revoke_guest() {
-		self::guard( 'revoke_guest', 'manage_options' );
-		PAU_Store::revoke_guest( (int) ( $_POST['guest'] ?? 0 ), self::me() );
+		self::guard( 'manage_options' );
+		check_admin_referer( 'pautio_revoke_guest' );
+		Pautio_Store::revoke_guest( ( isset( $_POST['guest'] ) ? absint( $_POST['guest'] ) : 0 ), self::me() );
 		self::flash( 'success', __( 'Access revoked.', 'pautio' ) );
 		wp_safe_redirect( self::url( 'rounds' ) );
 		exit;
 	}
 
 	public static function action_update_thread() {
-		self::guard( 'update_thread', 'pau_manage' );
-		$id     = (int) ( $_POST['thread'] ?? 0 );
+		self::guard( 'pautio_manage' );
+		check_admin_referer( 'pautio_update_thread' );
+		$id     = isset( $_POST['thread'] ) ? absint( $_POST['thread'] ) : 0;
 		$fields = array();
 		foreach ( array( 'status', 'priority', 'category' ) as $k ) {
 			if ( isset( $_POST[ $k ] ) ) {
@@ -1184,8 +1200,8 @@ class PAU_Admin {
 		if ( isset( $_POST['assignee'] ) ) {
 			$fields['assignee'] = (int) $_POST['assignee'];
 		}
-		$before = PAU_Store::get_thread( $id );
-		$r      = PAU_Store::update_thread( $id, $fields, self::me() );
+		$before = Pautio_Store::get_thread( $id );
+		$r      = Pautio_Store::update_thread( $id, $fields, self::me() );
 		if ( ! empty( $_POST['ajax'] ) ) {
 			// Guardado en segundo plano (prioridad, categoría, responsable): sin recargar ni avisos diferidos.
 			is_wp_error( $r ) ? wp_send_json_error( array( 'message' => $r->get_error_message() ), 400 ) : wp_send_json_success();
@@ -1195,8 +1211,8 @@ class PAU_Admin {
 			wp_safe_redirect( self::url( '', array( 'thread' => $id ) ) );
 			exit;
 		}
-		$t     = PAU_Store::get_thread( $id );
-		$after = sanitize_key( $_POST['after'] ?? '' );
+		$t     = Pautio_Store::get_thread( $id );
+		$after = isset( $_POST['after'] ) ? sanitize_key( $_POST['after'] ) : '';
 		$num   = $t ? '#' . $t['number'] : '';
 		if ( 'back' === $after ) {
 			/* translators: %s: comment number, e.g. "#12" */
@@ -1214,15 +1230,16 @@ class PAU_Admin {
 	}
 
 	public static function action_reply() {
-		self::guard( 'reply', 'pau_manage' );
-		$id = (int) ( $_POST['thread'] ?? 0 );
-		$r  = PAU_Store::add_comment( $id, isset( $_POST['body'] ) ? wp_unslash( $_POST['body'] ) : '', self::me() );
+		self::guard( 'pautio_manage' );
+		check_admin_referer( 'pautio_reply' );
+		$id = isset( $_POST['thread'] ) ? absint( $_POST['thread'] ) : 0;
+		$r  = Pautio_Store::add_comment( $id, isset( $_POST['body'] ) ? sanitize_textarea_field( wp_unslash( $_POST['body'] ) ) : '', self::me() );
 		if ( is_wp_error( $r ) ) {
 			self::flash( 'error', $r->get_error_message() );
 		} elseif ( ! empty( $_POST['resolve'] ) ) {
-			$before = PAU_Store::get_thread( $id );
-			PAU_Store::update_thread( $id, array( 'status' => 'resolved' ), self::me() );
-			$t = PAU_Store::get_thread( $id );
+			$before = Pautio_Store::get_thread( $id );
+			Pautio_Store::update_thread( $id, array( 'status' => 'resolved' ), self::me() );
+			$t = Pautio_Store::get_thread( $id );
 			$rnum = $t ? $t['number'] : '';
 			/* translators: %s: comment number (without #) */
 			self::advance( $t, sprintf( __( 'Reply sent and comment #%s resolved. Next pending:', 'pautio' ), $rnum ), sprintf( __( 'Reply sent and comment #%s resolved. Nothing left pending in this round.', 'pautio' ), $rnum ), $before ? $before['status'] : 'open' );
@@ -1234,7 +1251,8 @@ class PAU_Admin {
 	}
 
 	public static function action_create_agent() {
-		self::guard( 'create_agent', 'manage_options' );
+		self::guard( 'manage_options' );
+		check_admin_referer( 'pautio_create_agent' );
 		$agent = self::agent_user();
 		if ( ! $agent ) {
 			$login = 'pautio-agente';
@@ -1248,7 +1266,7 @@ class PAU_Admin {
 					'user_pass'    => wp_generate_password( 40, true, true ),
 					'user_email'   => $login . '@agente.invalid',
 					'display_name' => 'Agente IA',
-					'role'         => 'pau_agent',
+					'role'         => 'pautio_agent',
 				)
 			);
 			if ( is_wp_error( $uid ) ) {
@@ -1256,7 +1274,7 @@ class PAU_Admin {
 				wp_safe_redirect( self::url( 'ai' ) );
 				exit;
 			}
-			update_option( 'pau_agent_user', (int) $uid, false );
+			update_option( 'pautio_agent_user', (int) $uid, false );
 			$agent = get_userdata( $uid );
 		}
 		$created = WP_Application_Passwords::create_new_application_password( $agent->ID, array( 'name' => 'Pautio MCP · ' . wp_date( 'j M Y H:i' ) ) );
@@ -1265,26 +1283,27 @@ class PAU_Admin {
 		} else {
 			$pw = WP_Application_Passwords::chunk_password( $created[0] );
 			set_transient(
-				'pau_agent_creds_' . get_current_user_id(),
+				'pautio_agent_creds_' . get_current_user_id(),
 				array(
 					'login'    => $agent->user_login,
 					'password' => $pw,
-					'basic'    => base64_encode( $agent->user_login . ':' . $created[0] ), // phpcs:ignore
+					'basic'    => base64_encode( $agent->user_login . ':' . $created[0] ),
 				),
 				120
 			);
-			PAU_Store::audit( self::me(), 'agent.create', 'user', $agent->ID );
+			Pautio_Store::audit( self::me(), 'agent.create', 'user', $agent->ID );
 		}
 		wp_safe_redirect( self::url( 'ai' ) );
 		exit;
 	}
 
 	public static function action_revoke_agent() {
-		self::guard( 'revoke_agent', 'manage_options' );
+		self::guard( 'manage_options' );
+		check_admin_referer( 'pautio_revoke_agent' );
 		$agent = self::agent_user();
 		if ( $agent && ! empty( $_POST['uuid'] ) ) {
 			WP_Application_Passwords::delete_application_password( $agent->ID, sanitize_text_field( wp_unslash( $_POST['uuid'] ) ) );
-			PAU_Store::audit( self::me(), 'agent.revoke', 'user', $agent->ID );
+			Pautio_Store::audit( self::me(), 'agent.revoke', 'user', $agent->ID );
 			self::flash( 'success', __( 'Credential revoked.', 'pautio' ) );
 		}
 		wp_safe_redirect( self::url( 'ai' ) );
@@ -1292,15 +1311,25 @@ class PAU_Admin {
 	}
 
 	public static function action_delete_round() {
-		self::guard( 'delete_round', 'manage_options' );
-		$id = (int) ( $_POST['round'] ?? 0 );
+		self::guard( 'manage_options' );
+		check_admin_referer( 'pautio_delete_round' );
+		$id = isset( $_POST['round'] ) ? absint( $_POST['round'] ) : 0;
 		if ( empty( $_POST['confirm'] ) ) {
 			self::flash( 'error', __( 'Tick the confirmation checkbox to delete the round.', 'pautio' ) );
 		} else {
-			$r = PAU_Store::delete_round( $id, self::me() );
+			$r = Pautio_Store::delete_round( $id, self::me() );
 			is_wp_error( $r ) ? self::flash( 'error', $r->get_error_message() ) : self::flash( 'success', sprintf( /* translators: 1: number of comments, 2: number of guests */ __( 'Round deleted: %1$d comment(s) and %2$d guest(s) removed.', 'pautio' ), $r['threads'], $r['guests'] ) );
 		}
 		wp_safe_redirect( self::url( 'rounds' ) );
+		exit;
+	}
+
+	public static function action_data_save() {
+		self::guard( 'manage_options' );
+		check_admin_referer( 'pautio_data_save' );
+		update_option( 'pautio_delete_data', empty( $_POST['delete_data'] ) ? 0 : 1, false );
+		self::flash( 'success', __( 'Saved.', 'pautio' ) );
+		wp_safe_redirect( self::url( 'settings' ) );
 		exit;
 	}
 
@@ -1308,21 +1337,21 @@ class PAU_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Permission denied.', 'pautio' ), 403 );
 		}
-		check_admin_referer( 'pau_export' );
-		$rid   = (int) ( $_GET['round'] ?? 0 );
-		$round = PAU_Store::get_round( $rid );
+		check_admin_referer( 'pautio_export' );
+		$rid   = isset( $_GET['round'] ) ? absint( $_GET['round'] ) : 0;
+		$round = Pautio_Store::get_round( $rid );
 		if ( ! $round ) {
 			wp_die( esc_html__( 'Round not found.', 'pautio' ) );
 		}
-		$threads  = PAU_Store::list_threads( array( 'round_id' => $rid, 'status' => 'all', 'limit' => 500 ) );
-		$comments = PAU_Store::comments_for( wp_list_pluck( $threads, 'id' ) );
+		$threads  = Pautio_Store::list_threads( array( 'round_id' => $rid, 'status' => 'all', 'limit' => 500 ) );
+		$comments = Pautio_Store::comments_for( wp_list_pluck( $threads, 'id' ) );
 		foreach ( $threads as &$t ) {
 			$t['comments'] = $comments[ $t['id'] ] ?? array();
 		}
 		$data = array(
 			'site'        => home_url( '/' ),
 			'exported_at' => gmdate( 'c' ),
-			'plugin'      => 'pautio ' . PAU_VERSION,
+			'plugin'      => 'pautio ' . PAUTIO_VERSION,
 			'round'       => $round,
 			'threads'     => $threads,
 		);

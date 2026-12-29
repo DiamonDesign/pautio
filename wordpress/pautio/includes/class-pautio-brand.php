@@ -4,12 +4,12 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-class PAU_Brand {
+class Pautio_Brand {
 
-	const OPT = 'pau_brand';
+	const OPT = 'pautio_brand';
 
 	public static function init() {
-		add_action( 'admin_post_pau_brand_save', array( __CLASS__, 'action_save' ) );
+		add_action( 'admin_post_pautio_brand_save', array( __CLASS__, 'action_save' ) );
 	}
 
 	public static function settings() {
@@ -44,7 +44,7 @@ class PAU_Brand {
 		$s = self::settings();
 		echo '<h2 class="pau-title">' . esc_html__( 'White label', 'pautio' ) . '</h2>';
 		echo '<p class="pau-small">' . esc_html__( 'Your client sees your name and logo in the comment bar and in emails, without the Pautio badge.', 'pautio' ) . '</p>';
-		PAU_Admin::form_open( 'brand_save', 'pau-stack' );
+		Pautio_Admin::form_open( 'brand_save', 'pau-stack' );
 		echo '<label><span class="pau-label">' . esc_html__( 'Name', 'pautio' ) . '</span><input type="text" name="name" maxlength="40" value="' . esc_attr( $s['name'] ) . '" placeholder="' . esc_attr__( 'Your agency', 'pautio' ) . '"></label>';
 		echo '<label><span class="pau-label">' . esc_html__( 'Logo (https URL, square)', 'pautio' ) . '</span><input type="url" name="logo" maxlength="300" value="' . esc_attr( $s['logo'] ) . '" placeholder="https://…/logo.png"></label>';
 		echo '<label class="pau-check"><input type="checkbox" name="hide_badge" value="1"' . checked( ! empty( $s['hide_badge'] ), true, false ) . '> ' . esc_html__( 'Hide "Powered by Pautio"', 'pautio' ) . '</label>';
@@ -52,8 +52,9 @@ class PAU_Brand {
 	}
 
 	public static function action_save() {
-		PAU_Admin::guard( 'brand_save', 'manage_options' );
-		$logo = isset( $_POST['logo'] ) ? esc_url_raw( trim( wp_unslash( $_POST['logo'] ) ), array( 'https' ) ) : '';
+		Pautio_Admin::guard( 'manage_options' );
+		check_admin_referer( 'pautio_brand_save' );
+		$logo = isset( $_POST['logo'] ) ? esc_url_raw( trim( wp_unslash( $_POST['logo'] ) ), array( 'https' ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- esc_url_raw() sanitizes it.
 		update_option(
 			self::OPT,
 			array(
@@ -63,8 +64,8 @@ class PAU_Brand {
 			),
 			false
 		);
-		PAU_Admin::flash( 'success', __( 'Brand saved.', 'pautio' ) );
-		wp_safe_redirect( PAU_Admin::page_url( 'settings' ) );
+		Pautio_Admin::flash( 'success', __( 'Brand saved.', 'pautio' ) );
+		wp_safe_redirect( Pautio_Admin::page_url( 'settings' ) );
 		exit;
 	}
 }
