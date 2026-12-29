@@ -7,6 +7,6 @@
   },
   "dependencies": {
     "astro": "7.5.2",
-    "@pautio/astro": "0.7.0"
+    "@pautio/astro": "0.7.1"
   }
 }

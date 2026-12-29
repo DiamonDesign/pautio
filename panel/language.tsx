@@ -22,7 +22,10 @@ const english = {
   'Crea una contraseña de 12 caracteres o más':
     'Create a password with at least 12 characters',
   Contraseña: 'Password',
-  'Crear contraseña': 'Create password',
+  Usuario: 'Username',
+  'Elige un usuario e introduce tu contraseña actual. Solo tendrás que hacerlo una vez.':
+    'Choose a username and enter your existing password. You only need to do this once.',
+  'Crear cuenta': 'Create account',
   Entrar: 'Sign in',
   Comentarios: 'Comments',
   Resuelto: 'Resolved',

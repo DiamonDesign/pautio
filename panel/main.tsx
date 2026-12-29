@@ -41,7 +41,7 @@ type Modal =
   | 'Cerrar ronda'
   | 'Integración'
   | 'Enlace de revisión'
-type Auth = { demo: boolean; setup: boolean }
+type Auth = { demo: boolean; setup: boolean; chooseUsername?: boolean }
 type Filter = 'Todos' | 'Abiertos' | 'Resueltos'
 const device = {
   desktop: 'Escritorio',
@@ -75,14 +75,24 @@ function Brand() {
     </strong>
   )
 }
-function Login({ auth, login }: { auth: Auth; login: (pw: string) => void }) {
+function Login({
+  auth,
+  login,
+}: {
+  auth: Auth
+  login: (pw: string, username: string) => void
+}) {
   const { tr, lang } = useLanguage()
   return (
     <form
       className="login"
       onSubmit={(e) => {
         e.preventDefault()
-        login(String(new FormData(e.currentTarget).get('pass') || ''))
+        const fields = new FormData(e.currentTarget)
+        login(
+          String(fields.get('pass') || ''),
+          String(fields.get('username') || ''),
+        )
       }}
     >
       <div className="line">
@@ -96,6 +106,28 @@ function Login({ auth, login }: { auth: Auth; login: (pw: string) => void }) {
             ? tr('Configura tu panel')
             : tr('Acceso al panel')}
       </h2>
+      {auth.chooseUsername && (
+        <p>
+          {tr(
+            'Elige un usuario e introduce tu contraseña actual. Solo tendrás que hacerlo una vez.',
+          )}
+        </p>
+      )}
+      {!auth.demo && (
+        <label>
+          {tr('Usuario')}
+          <input
+            name="username"
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            autoFocus
+            required
+            maxLength={64}
+          />
+        </label>
+      )}
       {auth.demo ? (
         <p>
           {tr(
@@ -109,7 +141,6 @@ function Login({ auth, login }: { auth: Auth; login: (pw: string) => void }) {
             : tr('Contraseña')}
           <input
             type="password"
-            autoFocus
             autoComplete={auth.setup ? 'new-password' : 'current-password'}
             name="pass"
             required
@@ -119,7 +150,7 @@ function Login({ auth, login }: { auth: Auth; login: (pw: string) => void }) {
         </label>
       )}
       <button className="primary">
-        {auth.setup ? tr('Crear contraseña') : tr('Entrar')}
+        {auth.setup ? tr('Crear cuenta') : tr('Entrar')}
       </button>
     </form>
   )
@@ -423,13 +454,17 @@ function App() {
       'data?project=' + (p || 0) + '&round=' + (r || 0),
     )
     if (n === version.current) {
+      if (response.project && response.round) {
+        sessionStorage.pauProject = String(response.project.id)
+        sessionStorage.pauRound = String(response.round.id)
+      }
       setData(response)
       if (keep) select((prev) => prev ?? keep)
     }
   }
-  async function login(pw: string, a: Auth) {
+  async function login(pw: string, a: Auth, username = '') {
     sessionStorage.pauAdmin = (
-      await request('login', { password: pw, setup: a.setup })
+      await request('login', { username, password: pw, setup: a.setup })
     ).key
     sessionStorage.removeItem('pauSignedOut')
     await refresh()
@@ -438,7 +473,11 @@ function App() {
     run(async () => {
       const a = await request('info')
       setAuth(a)
-      if (sessionStorage.pauAdmin) await refresh()
+      if (sessionStorage.pauAdmin)
+        await refresh(
+          Number(sessionStorage.pauProject),
+          Number(sessionStorage.pauRound),
+        )
       else if (a.demo && !sessionStorage.pauSignedOut) await login('', a)
     })
   }, [])
@@ -479,7 +518,10 @@ function App() {
     return (
       <>
         {auth && (
-          <Login auth={auth} login={(pw) => run(() => login(pw, auth))} />
+          <Login
+            auth={auth}
+            login={(pw, user) => run(() => login(pw, auth, user))}
+          />
         )}
         {alertBox}
       </>

@@ -1,4 +1,4 @@
-# @pautio/astro · 0.7.0
+# @pautio/astro · 0.7.1
 
 Integración de Pautio para webs servidas desde la raíz de un origen. Requiere un servidor Pautio independiente. Cada origen se registra en el panel antes de generar la invitación.
 
@@ -17,7 +17,7 @@ La opción `components` añade rutas relativas a src en el HTML y está desactiv
 
 Probada con Astro 7.5.2 en modo estático y ClientRouter. No requiere adaptador SSR. Sin publicación en npm.
 
-No necesita licencia ni cuenta. `server` es la dirección de tu propio servidor Pautio, donde se guardan los comentarios. Crea el proyecto en el panel antes de invitar.
+Cada instalación crea su propio usuario y contraseña. Los invitados acceden por enlace. `server` es la dirección de tu propio servidor Pautio, donde se guardan los comentarios. Crea el proyecto en el panel antes de invitar.
 
 ## Inspect
 

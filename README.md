@@ -26,7 +26,15 @@ npm run build
 npm start
 ```
 
-Open http://127.0.0.1:4320 and create your password before you put the dashboard online. The [Astro guide](https://pautio.com/en/astro/) covers HTTPS, the integration and inviting clients.
+Open http://127.0.0.1:4320 and choose your own username and password (at least 12 characters) before you put the dashboard online. The [Astro guide](https://pautio.com/en/astro/) covers HTTPS, the integration and inviting clients.
+
+The dashboard has one administrator per installation. Reviewers use invitation links. No hosted account, activation server or shared credentials are required.
+
+### Updating a self-hosted dashboard
+
+Stop the server and back up the entire `.local/` directory, including SQLite sidecar files. Keep this directory in place when updating the source. Run `npm ci`, `npm run build` and `npm start` again. On the first sign-in after upgrading a password-only installation, choose a username and enter your **existing** password. The dashboard saves the username once the password is verified. Usernames are case-insensitive.
+
+For a new installation, finish setup on loopback before configuring your HTTPS reverse proxy. Set `PAUTIO_ORIGIN` to the public HTTPS origin when starting the server behind that proxy. Run `npm run pack:astro` to build the integration locally. Install the resulting tarball in the Astro project and set the integration's `server` to your dashboard origin.
 
 ## Repository
 

@@ -18,7 +18,7 @@ host.get(['/', '/estudio/'], (req, res) =>
 host.use(express.static('example/dist'))
 const fixtures = existsSync('.local/qa/dist/index.html')
 if (fixtures) {
-  host.get('/gorka/', (_, res) =>
+  host.get('/portfolio/', (_, res) =>
     res.type('html').send(html('.local/qa/dist/index.html')),
   )
   host.get('/pautio/', (_, res) =>
@@ -80,8 +80,14 @@ try {
   await guest.goto(site)
   assert.equal(calls, 0)
   await page.goto(admin)
-  await page.locator('[name=pass]').fill(token())
-  await click('Crear contraseña')
+  const password = token()
+  await page.locator('[name=username]').fill('studio')
+  await page.locator('[name=pass]').fill(password)
+  await click('Crear cuenta')
+  await click('Cerrar sesión')
+  await page.locator('[name=username]').fill('studio')
+  await page.locator('[name=pass]').fill(password)
+  await click('Entrar')
   await page.locator('.first button').click()
   await page.getByLabel('Nombre').fill('Piloto')
   await page.getByLabel('Origen de la web').fill(site)
@@ -143,7 +149,7 @@ try {
   console.log('OK móvil')
   if (fixtures) {
     await guest.setViewportSize({ width: 1280, height: 840 })
-    await guest.goto(site + '/gorka/')
+    await guest.goto(site + '/portfolio/')
     await pin('h1 .fu-wm-c', 'Prueba de letras')
     assert.equal(
       store.thread(1, 3).component,

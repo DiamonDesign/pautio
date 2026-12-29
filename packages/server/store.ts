@@ -21,6 +21,13 @@ export class Store extends ReviewStore {
       .exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
       ${schema}
       CREATE TABLE IF NOT EXISTS admin(id INTEGER PRIMARY KEY CHECK(id=1),salt TEXT,digest TEXT);`)
+    // Password-only installations choose a name after proving the existing password.
+    if (
+      !this.rows<{ name: string }>('PRAGMA table_info(admin)').some(
+        (c) => c.name === 'username',
+      )
+    )
+      this.db.exec('ALTER TABLE admin ADD COLUMN username TEXT')
     this.migrateDesign()
   }
   rows<T>(sql: string, ...args: SQLInputValue[]) {

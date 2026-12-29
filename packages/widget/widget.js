@@ -115,7 +115,7 @@
     return n
   }
 
-  /** Marca: por defecto Pautio; con marca blanca (plan Agencia) llega nombre y logo propios y sin insignia. */
+  /** Marca: por defecto Pautio; con marca blanca llega nombre y logo propios y sin insignia. */
   function brand() {
     return (BOOT && BOOT.brand) || { name: 'Pautio', logo: '', badge: true }
   }

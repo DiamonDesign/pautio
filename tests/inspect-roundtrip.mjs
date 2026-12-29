@@ -47,7 +47,12 @@ try {
       '--no-fund',
       '--prefer-offline',
       'astro@7.5.2',
-      resolve('pautio-astro-0.7.0.tgz'),
+      resolve(
+        'pautio-astro-' +
+          JSON.parse(readFileSync('packages/astro/package.json', 'utf8'))
+            .version +
+          '.tgz',
+      ),
     ],
     { cwd: dir, stdio: 'pipe' },
   )

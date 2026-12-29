@@ -60,8 +60,8 @@ export function appFor(db: Store, base: string, demo = false) {
   const admin = express.Router()
   app.use('/admin', admin)
   function login() {
-    return db.rows<{ salt: string; digest: string }>(
-      'SELECT salt,digest FROM admin WHERE id=1',
+    return db.rows<{ salt: string; digest: string; username: string | null }>(
+      'SELECT salt,digest,username FROM admin WHERE id=1',
     )[0]
   }
   function credential(req: Request) {
@@ -75,24 +75,50 @@ export function appFor(db: Store, base: string, demo = false) {
       throw new Failure(403, 'Origen no autorizado.')
     next()
   })
-  admin.get('/info', (_, res) => res.json({ demo, setup: !demo && !login() }))
+  admin.get('/info', (_, res) => {
+    const record = login()
+    res.json({
+      demo,
+      setup: !demo && !record,
+      chooseUsername: !demo && record?.username === null,
+    })
+  })
   admin.post('/login', (req, res) => {
     limit('login', 10)
     if (!demo) {
-      const { password, setup } = z
-        .object({ password: z.string().min(12).max(200), setup: z.boolean() })
+      const { username, password, setup } = z
+        .object({
+          username: z.string().trim().min(1).max(64).toLowerCase(),
+          password: z.string().min(12).max(200),
+          setup: z.boolean(),
+        })
         .parse(req.body)
       const record = login()
       const salt = record?.salt ?? token()
       const key = scryptSync(password, salt, 64)
       if (!record && setup)
-        db.exec('INSERT INTO admin VALUES(1,?,?)', salt, key.toString('hex'))
+        db.exec(
+          'INSERT INTO admin(id,salt,digest,username) VALUES(1,?,?,?)',
+          salt,
+          key.toString('hex'),
+          username,
+        )
       else if (
         !record ||
         setup ||
-        !timingSafeEqual(key, Buffer.from(record.digest, 'hex'))
+        !timingSafeEqual(key, Buffer.from(record.digest, 'hex')) ||
+        (record.username !== null && record.username !== username)
       )
         throw new Failure(401, 'No se ha podido iniciar sesión.')
+      else if (record.username === null) {
+        const updated = db.db
+          .prepare(
+            'UPDATE admin SET username=? WHERE id=1 AND username IS NULL',
+          )
+          .run(username)
+        if (!updated.changes)
+          throw new Failure(401, 'No se ha podido iniciar sesión.')
+      }
     }
     const key = token()
     for (const [k, v] of sessions) if (v < Date.now()) sessions.delete(k)

@@ -30,7 +30,7 @@ function bootstrap(server, lang) {
   }
   window.__pauLoading = true
   const assets = server + '/widget/'
-  window.PAU_PAGE = { assets, rest: server + '/review/', key, ver: '0.7.0' }
+  window.PAU_PAGE = { assets, rest: server + '/review/', key, ver: '0.7.1' }
   function script(file, after) {
     const el = document.createElement('script')
     el.src = assets + file
@@ -113,13 +113,8 @@ export default function pautio({
   return {
     name: '@pautio/astro',
     hooks: {
-      'astro:config:setup'({ injectScript, updateConfig, config, logger }) {
+      'astro:config:setup'({ injectScript, updateConfig, config }) {
         if (!enabled) return
-        // The hosted service still activates domains with the older package.
-        if (new URL(server).origin === 'https://app.pautio.com')
-          logger.warn(
-            'app.pautio.com solo admite dominios ya activados con @pautio/astro 0.6.0 o anterior. Para proyectos nuevos usa tu propio servidor Pautio.',
-          )
         injectScript('head-inline', loader(server, lang))
         if (!components) return
         const src = fileURLToPath(config.srcDir)

@@ -54,22 +54,38 @@ test('API privada, origen y separación por proyecto y ronda', async (t) => {
     })
   const g = db.invite(1, 'Ane', 10)
   assert.equal((await call('/admin/data', base, g.secret)).status, 401)
-  const password = token()
+  const username = 'studio',
+    password = token()
   assert.equal(
-    (await call('/admin/login', a, '', { setup: true, password })).status,
+    (await call('/admin/login', a, '', { username, setup: true, password }))
+      .status,
     403,
   )
-  const signed = await call('/admin/login', base, '', { setup: true, password })
+  const signed = await call('/admin/login', base, '', {
+    username,
+    setup: true,
+    password,
+  })
   assert.equal(signed.status, 200)
   const { key } = await signed.json()
   assert.equal(
-    (await call('/admin/login', base, '', { setup: false, password: token() }))
-      .status,
+    (
+      await call('/admin/login', base, '', {
+        username,
+        setup: false,
+        password: token(),
+      })
+    ).status,
     401,
   )
   assert.equal(
-    (await call('/admin/login', base, '', { setup: true, password: token() }))
-      .status,
+    (
+      await call('/admin/login', base, '', {
+        username,
+        setup: true,
+        password: token(),
+      })
+    ).status,
     401,
   )
   assert.equal((await call('/admin/data', base, key)).status, 200)
